@@ -1,925 +1,870 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b10">
-<title>DockStudio V3</title>
-<style>
-:root{
-  color-scheme:dark;
-  --bg:#090b10;
-  --surface:rgba(20,26,40,.58);
-  --surface-2:rgba(34,44,66,.56);
-  --line:rgba(255,255,255,.14);
-  --line-strong:rgba(255,255,255,.26);
-  --muted:#a6b4cb;
-  --accent:#c4d7ff;
-  --accent-ink:#0c1526;
-  --dock-base:3%;
-  --lg-blur:22px;
-  --lg-sat:195%;
-  --lg-rim:rgba(255,255,255,.55);
-  --lg-shine:radial-gradient(120% 85% at 18% -18%,rgba(255,255,255,.34) 0%,rgba(205,228,255,.11) 42%,transparent 72%),linear-gradient(116deg,transparent 20%,rgba(255,255,255,.15) 33%,transparent 48%,rgba(220,238,255,.11) 74%,transparent 88%);
-}
-*{box-sizing:border-box}
-html,body{margin:0;background:radial-gradient(circle at 15% 0%,#1d294a 0%,var(--bg) 52%),var(--bg);color:#f4f7fc;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100%;overflow-x:hidden}
-button,input,select{font:inherit}
-button{cursor:pointer;color:inherit}
-
-.app{max-width:1080px;margin:auto;padding:14px}
-.top{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 14px;border-radius:20px;
-  background:linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(28,36,56,.62) 100%);
-  backdrop-filter:blur(24px) saturate(205%) contrast(108%);
-  -webkit-backdrop-filter:blur(24px) saturate(205%) contrast(108%);
-  border:1px solid var(--line-strong);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.38);
-  position:relative;overflow:hidden;
-}
-.top:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--lg-shine);mix-blend-mode:screen;opacity:.65}
-.top>*{position:relative;z-index:1}
-.brand h1{font-size:17px;margin:0;letter-spacing:-.02em;font-weight:750}
-.brand p{font-size:11px;color:var(--muted);margin:1px 0 0}
-.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.icon-btn,.btn{
-  position:relative;overflow:hidden;
-  border:1px solid var(--line);
-  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(32,42,64,.55));
-  backdrop-filter:blur(16px) saturate(185%);
-  -webkit-backdrop-filter:blur(16px) saturate(185%);
-  border-radius:13px;padding:9px 12px;font-weight:600;font-size:12px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px rgba(0,0,0,.22);
-  transition:transform .14s ease,background .14s ease,border-color .14s ease;
-}
-.icon-btn:active,.btn:active{transform:scale(.97)}
-.icon-btn{padding:9px 11px;line-height:1}
-.primary{background:linear-gradient(180deg,rgba(232,241,255,.95),rgba(166,196,255,.88));color:var(--accent-ink);border-color:rgba(255,255,255,.65);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 20px rgba(169,196,255,.32)}
-
-.layout{display:grid;grid-template-columns:minmax(290px,400px) minmax(300px,1fr);gap:16px;align-items:start}
-.preview-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
-.mode-pill{position:absolute;top:10px;right:10px;z-index:5;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(18,26,42,.68));border:1px solid rgba(255,255,255,.26);color:#eef4ff;font-size:11px;font-weight:650;padding:6px 11px;border-radius:999px;backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
-
-.phone{width:min(100%,315px);aspect-ratio:9/19.5;position:relative;overflow:hidden;border-radius:34px;background:#1b1918;isolation:isolate;box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 0 0 1.5px rgba(255,255,255,.28)}
-.wall{position:absolute;inset:0;background:radial-gradient(ellipse at 82% 15%,#f4eadd,transparent 35%),radial-gradient(ellipse at 20% 73%,#25263b,transparent 46%),radial-gradient(ellipse at 15% 12%,#d7bda5,transparent 38%),linear-gradient(135deg,#493a37,#b8a89a 38%,#696575 67%,#ded2c4);background-size:cover;background-position:center;background-repeat:no-repeat}
-.home-guide{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.35;z-index:1;pointer-events:none;user-select:none}
-.home-guide[hidden]{display:none}
-
-.glass{
-  position:absolute;z-index:2;overflow:hidden;
-  --g-blur:12px;--g-sat:210%;--g-con:112%;--g-bright:1.04;
-  --g-rim-a:.72;--g-caustic-a:.42;--g-streak-a:.28;--g-refl-a:.28;--g-tint-bg:rgba(255,255,255,.12);
-  border:1px solid rgba(255,255,255,.48);
-  background:var(--g-tint-bg);
-  backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat)) contrast(var(--g-con)) brightness(var(--g-bright));
-  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat)) contrast(var(--g-con)) brightness(var(--g-bright));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 1px rgba(255,255,255,.24),0 12px 28px rgba(6,10,20,.42);
-  touch-action:none;user-select:none;
-}
-.glass-refraction{
-  position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  overflow:hidden;opacity:var(--g-refl-a);
-  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.42) 55%,rgba(0,0,0,.12) 100%);
-  mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,rgba(0,0,0,.42) 55%,rgba(0,0,0,.12) 100%);
-}
-.glass-refraction img{
-  position:absolute;width:100%;height:100%;object-fit:fill;
-  transform:scaleY(-1) scale(1.06);
-  filter:blur(3.5px) saturate(165%) brightness(1.18);
-}
-.glass-refraction img[hidden]{display:none}
-.glass:before{
-  content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;z-index:1;
-  background:
-    radial-gradient(125% 80% at 18% -18%,rgba(255,255,255,calc(var(--g-caustic-a)*1.38)) 0%,rgba(214,232,255,calc(var(--g-caustic-a)*.5)) 38%,transparent 68%),
-    radial-gradient(95% 75% at 86% 124%,rgba(176,214,255,calc(var(--g-caustic-a)*.92)) 0%,transparent 62%),
-    linear-gradient(112deg,transparent 16%,rgba(255,255,255,var(--g-streak-a)) 29%,rgba(255,255,255,.05) 40%,transparent 52%,rgba(220,238,255,calc(var(--g-streak-a)*.78)) 74%,transparent 88%);
-  mix-blend-mode:screen;
-}
-.glass:after{
-  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;z-index:2;
-  border:1px solid rgba(255,255,255,calc(var(--g-rim-a)*.45));
-  box-shadow:
-    inset 0 1.5px 2.5px rgba(255,255,255,calc(var(--g-rim-a)*.62)),
-    inset 0 -1.5px 3px rgba(162,204,255,calc(var(--g-rim-a)*.38)),
-    inset 0 0 14px rgba(255,255,255,calc(var(--g-caustic-a)*.28));
-}
-.glass.no-shine:before,.glass.no-shine:after,.glass.no-shine .glass-refraction{opacity:0}
-.glass.style-liquid{--g-sat:230%;--g-con:115%;--g-bright:1.06;--g-caustic-a:.50;--g-streak-a:.36;--g-rim-a:.92;--g-refl-a:.34}
-.glass.style-frosted{--g-sat:112%;--g-con:96%;--g-bright:.97;--g-caustic-a:.14;--g-streak-a:.06;--g-rim-a:.48;--g-refl-a:.12}
-.glass.style-clear{--g-sat:260%;--g-con:119%;--g-bright:1.10;--g-caustic-a:.62;--g-streak-a:.44;--g-rim-a:.98;--g-refl-a:.42}
-.glass>*:not(.glass-refraction){position:relative;z-index:3}
-.search{left:50%;top:80%;transform:translate(-50%,-50%);width:58px;height:20px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:10px;white-space:nowrap;z-index:3}
-.mag{font-size:12px;line-height:1}
-.dock{left:50%;bottom:var(--dock-base);transform:translateX(-50%);width:88%;height:12%;border-radius:30px;z-index:2}
-.glass.dragging{outline:2px solid #c9dcff;box-shadow:0 0 0 4px rgba(169,200,255,.22),0 16px 38px rgba(0,0,0,.45)}
-
-.controls-card{
-  position:relative;overflow:hidden;
-  background:linear-gradient(165deg,rgba(255,255,255,.11) 0%,rgba(22,29,44,.62) 45%,rgba(14,19,30,.72) 100%);
-  backdrop-filter:blur(26px) saturate(195%) contrast(106%);
-  -webkit-backdrop-filter:blur(26px) saturate(195%) contrast(106%);
-  border:1px solid var(--line-strong);
-  border-radius:24px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 46px rgba(0,0,0,.38);
-}
-.controls-card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--lg-shine);mix-blend-mode:screen;opacity:.38}
-.controls-card>*{position:relative;z-index:1}
-
-/* Wrapper panel + jalur slider vertikal di sisi kiri */
-.panel-shell{position:relative;display:flex;flex:1 1 auto;min-height:0;width:100%}
-.scroll-rail{
-  position:relative;flex:0 0 24px;width:24px;margin:8px 0 8px 8px;
-  border-radius:999px;
-  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(12,17,28,.55));
-  border:1px solid rgba(255,255,255,.12);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
-  touch-action:none;user-select:none;cursor:ns-resize;z-index:4;
-}
-.scroll-thumb{
-  position:absolute;left:3px;right:3px;top:4px;height:56px;min-height:36px;
-  border-radius:999px;
-  background:linear-gradient(180deg,rgba(220,234,255,.68),rgba(126,162,232,.48));
-  border:1px solid rgba(255,255,255,.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35);
-  transition:background .15s ease,transform .12s ease;
-}
-.scroll-rail.dragging .scroll-thumb,.scroll-rail:hover .scroll-thumb{
-  background:linear-gradient(180deg,rgba(240,247,255,.88),rgba(155,188,250,.68));
-}
-
-.controls-scroll{
-  flex:1 1 auto;min-width:0;min-height:0;
-  overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
-}
-.controls-scroll::-webkit-scrollbar{display:none}
-
-.tabs{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:7px;margin:12px 14px;border-radius:17px;
-  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(10,14,24,.72));
-  backdrop-filter:blur(20px) saturate(185%);-webkit-backdrop-filter:blur(20px) saturate(185%);
-  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
-}
-.tab{position:relative;overflow:hidden;border:0;border-radius:12px;padding:9px 8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;transition:.15s}
-.tab.active{background:linear-gradient(170deg,rgba(255,255,255,.22),rgba(78,108,168,.55));color:#f5f8ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 12px rgba(0,0,0,.22)}
-
-.panel{display:none;padding:6px 14px 14px}
-.panel.active{display:block}
-.sect{font-size:11px;font-weight:800;color:#d4e0f7;letter-spacing:.06em;margin:10px 0 8px}
-.switchrow{
-  position:relative;overflow:hidden;
-  display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:16px;
-  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(16,22,34,.58));
-  backdrop-filter:blur(16px) saturate(175%);-webkit-backdrop-filter:blur(16px) saturate(175%);
-  border:1px solid var(--line);margin:7px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
-}
-.switchrow>label:first-child{font-size:12px;font-weight:600}
-.switch{position:relative;width:46px;height:27px;flex:0 0 auto}
-.switch input{position:absolute;opacity:0;width:1px;height:1px}
-.track{position:absolute;inset:0;background:rgba(50,59,78,.85);border-radius:20px;border:1px solid rgba(255,255,255,.14);transition:.18s}
-.track:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:linear-gradient(180deg,#ffffff,#dce6f8);border-radius:50%;transition:.18s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.switch input:checked+.track{background:rgba(111,152,230,.85)}
-.switch input:checked+.track:after{transform:translateX(19px);background:#fff}
-
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:13px;background:rgba(10,14,24,.58);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.seg-btn{position:relative;overflow:hidden;border:0;border-radius:9px;padding:8px 6px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;transition:.15s}
-.seg-btn.active{background:linear-gradient(170deg,rgba(255,255,255,.22),rgba(130,164,235,.32));color:#f3f7ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.42)}
-
-.control{
-  position:relative;overflow:hidden;
-  padding:11px 12px;border-radius:16px;
-  background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(16,22,34,.58));
-  backdrop-filter:blur(16px) saturate(175%);-webkit-backdrop-filter:blur(16px) saturate(175%);
-  border:1px solid var(--line);margin:7px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);
-}
-.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.ch label{font-size:12px;font-weight:600}
-.value{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700}
-.stepper{display:grid;grid-template-columns:36px 1fr 36px;gap:8px;align-items:center}
-.step-btn{height:34px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(28,36,54,.72));font-size:16px;font-weight:700;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
-input[type=range]{display:block;width:100%;accent-color:var(--accent);height:30px;margin:0;touch-action:pan-y}
-#guideOpacity{touch-action:auto}
-.text-input,.select-input{width:100%;border:1px solid var(--line);border-radius:12px;background:rgba(10,14,24,.65);color:#f3f6fc;padding:10px 12px;outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.colors-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.color-card{display:flex;flex-direction:column;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(12,16,26,.65));box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.color-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:650;color:#dce6f8}
-.color-top input[type=color]{width:30px;height:24px;border:0;padding:0;background:none;border-radius:6px}
-.alpha-row{display:flex;align-items:center;gap:8px}
-.alpha-row input[type=range]{height:22px}
-.alpha-val{font-size:11px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700;min-width:34px;text-align:right}
-.upload{width:100%;padding:11px;border:1px dashed rgba(182,208,255,.55);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(34,46,72,.52));color:#e9f0ff;border-radius:13px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-.note{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 0}
-.bottom{display:flex;gap:8px;padding:0 14px 14px}
-.bottom .btn{flex:1}
-.hidden{display:none!important}
-
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;z-index:200;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(24,33,50,.88));backdrop-filter:blur(18px) saturate(190%);border:1px solid rgba(180,206,255,.45);color:#eef4ff;padding:9px 15px;border-radius:999px;font-size:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(0,0,0,.4);transition:.2s}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-@media(min-width:761px){
-  .preview-wrap{position:sticky;top:14px}
-  .panel-shell{max-height:76dvh}
-}
-@media(max-width:760px){
-  html,body{height:100dvh;overflow:hidden}
-  .app{height:100dvh;max-height:100dvh;padding:8px 0 0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-  .top{margin:0 10px;padding:6px 12px;min-height:46px;border-radius:16px}
-  .brand h1{font-size:15px}
-  .brand p{font-size:10px}
-  .btn,.icon-btn{padding:7px 10px;font-size:11px;border-radius:10px}
-
-  .layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden;width:100%}
-  .preview-wrap{flex:0 0 52%;height:52%;min-height:0;padding:2px 12px;background:transparent;border:0;box-shadow:none;width:100%}
-  .mode-pill{top:6px;right:18px;font-size:10px;padding:5px 9px}
-  .phone{height:100%;width:auto;max-width:100%;max-height:100%;aspect-ratio:9/19.5;border-radius:26px}
-
-  .controls-card{flex:1 1 0;height:0;min-height:0;width:100%;max-width:100%;background:transparent;border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:none}
-  .controls-card:before{display:none}
-  .panel-shell{flex:1 1 auto;min-height:0;padding-bottom:68px}
-  .scroll-rail{flex:0 0 26px;width:26px;margin:4px 0 8px 8px}
-  .controls-scroll{padding:0 0 18px}
-  .panel{width:100%;padding:0 10px 10px}
-  .bottom{padding:4px 10px 12px}
-
-  .tabs{
-    position:fixed;left:10px;right:10px;bottom:0;z-index:100;margin:0;
-    background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(14,20,34,.84));
-    backdrop-filter:blur(24px) saturate(205%);-webkit-backdrop-filter:blur(24px) saturate(205%);
-    border:1px solid var(--line-strong);padding:6px;border-radius:18px;margin-bottom:max(6px,env(safe-area-inset-bottom));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 12px 30px rgba(0,0,0,.45);
-  }
-  .tab{min-height:42px}
-  .toast{bottom:78px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DockStudio V3</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --panel: rgba(27, 30, 39, 0.92);
+      --panel-2: rgba(41, 46, 59, 0.9);
+      --accent: #a8c7fa;
+      --text: #eef1f7;
+      --muted: #9ea6b6;
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+      --elev-sm: 0 6px 16px rgba(0, 0, 0, 0.35), var(--glass-highlight);
+      --elev-md: 0 12px 28px rgba(0, 0, 0, 0.48), var(--glass-highlight);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(168, 199, 250, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(120, 140, 210, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px 6px;
+      gap: 10px;
+    }
+    .brand {
+      background: linear-gradient(180deg, rgba(36, 40, 52, 0.95), rgba(22, 25, 33, 0.95));
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: var(--elev-sm);
+    }
+    .brand h1 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; }
+    .brand small { color: var(--muted); font-size: 11.5px; display: block; margin-top: 1px; }
+    .actions { display: flex; gap: 7px; align-items: center; }
+    button, label.btn {
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      background: linear-gradient(180deg, rgba(40, 45, 58, 0.95), rgba(25, 28, 37, 0.95));
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--elev-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    button:active, label.btn:active { transform: translateY(1px) scale(0.98); }
+    button.active-pill, .primary {
+      background: linear-gradient(180deg, #bfd6ff, var(--accent));
+      color: #0c1d36;
+      border-color: rgba(255, 255, 255, 0.45);
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(168, 199, 250, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .step-btn {
+      width: 44px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(48, 54, 70, 0.95), rgba(31, 35, 46, 0.95));
+      font-size: 18px;
+      padding: 0;
+      flex: 0 0 auto;
+    }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 2px 14px 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-btn {
+      background: linear-gradient(180deg, rgba(38, 42, 54, 0.96), rgba(24, 27, 35, 0.96));
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--elev-sm);
+    }
+    .badge-btn.toggle-on {
+      background: linear-gradient(180deg, rgba(168, 199, 250, 0.28), rgba(168, 199, 250, 0.14));
+      border-color: rgba(168, 199, 250, 0.55);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .search-input {
+      width: 112px;
+      background: linear-gradient(180deg, rgba(20, 23, 30, 0.96), rgba(28, 31, 40, 0.96));
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+    main {
+      display: grid;
+      place-items: center;
+      padding: 4px 16px 10px;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .phone-wrap {
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 9 / 20;
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      background: #1a1b20;
+    }
+    #previewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #hsOverlayImg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0.42;
+      z-index: 1;
+    }
+    footer {
+      background: linear-gradient(180deg, rgba(32, 36, 47, 0.96), rgba(20, 23, 30, 0.98));
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      gap: 10px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      position: relative;
+      z-index: 10;
+    }
+    .sub-controls-wrap {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 0;
+    }
+    .sub-controls-wrap::-webkit-scrollbar { display: none; }
+    .sub-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      width: max-content;
+      padding-right: 8px;
+      align-items: center;
+    }
+    .sub-controls button, .sub-controls label.btn {
+      background: linear-gradient(180deg, rgba(46, 51, 66, 0.95), rgba(30, 34, 45, 0.95));
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      flex: 0 0 auto;
+    }
+    .sub-controls button.active-pill {
+      background: linear-gradient(180deg, #bfd6ff, var(--accent));
+      color: #0c1d36;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 19, 26, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 7px 12px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    #sliderHeader {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="color"] { width: 32px; height: 24px; border: 0; background: transparent; cursor: pointer; padding: 0; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-size: 13px;
+      background: rgba(14, 16, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 5px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    .tabs button {
+      background: transparent;
+      border: 1px solid transparent;
+      box-shadow: none;
+      border-radius: 13px;
+      padding: 8px 6px;
+    }
+    .tabs button.active {
+      background: linear-gradient(180deg, rgba(58, 66, 86, 0.9), rgba(34, 39, 52, 0.95));
+      border-color: rgba(168, 199, 250, 0.35);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--elev-sm);
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
+  <header>
     <div class="brand">
       <h1>DockStudio V3</h1>
-      <p>Liquid Glass wallpaper studio</p>
+      <small>Liquid Glass wallpaper studio</small>
     </div>
     <div class="actions">
-      <button class="icon-btn" id="uploadTop" type="button" title="Pilih wallpaper">🖼</button>
-      <input id="file" type="file" accept="image/*" hidden>
-      <button class="icon-btn" id="reset" type="button" title="Reset semua">↺</button>
-      <button class="btn primary" id="export" type="button">Simpan</button>
+      <label class="btn">Foto <input id="fileInput" type="file" accept="image/*" hidden /></label>
+      <button id="resetBtn">Reset</button>
+      <button id="saveBtn" class="primary">Simpan</button>
     </div>
   </header>
 
-  <main class="layout">
-    <section class="preview-wrap">
-      <div class="mode-pill" id="modePill">Liquid Glass · 9:19.5</div>
-      <div class="phone" id="phone">
-        <div class="wall" id="wall"></div>
-        <img class="home-guide" id="homeGuide" alt="" aria-hidden="true">
-        <div class="glass style-liquid search" id="search">
-          <div class="glass-refraction" aria-hidden="true"><img id="searchReflImg" alt=""></div>
-          <span class="mag" id="mag">⌕</span><span id="searchText">Search</span>
-        </div>
-        <div class="glass style-liquid dock" id="dock">
-          <div class="glass-refraction" aria-hidden="true"><img id="dockReflImg" alt=""></div>
-        </div>
-      </div>
-    </section>
+  <div class="top-controls">
+    <button id="searchToggleBtn" class="badge-btn toggle-on" title="On/Off Search">Search: ON</button>
+    <button id="searchUpBtn" class="badge-btn" title="Naikkan Search (maks -20px)">↑</button>
+    <button id="searchDownBtn" class="badge-btn" title="Turunkan Search (maks +20px)">↓</button>
+    <input id="searchLabelInput" class="search-input" type="text" value="Search" placeholder="Kosong = efek saja" />
+    <label class="badge-btn" title="Upload screenshot Home Screen">
+      Upload HS <input id="hsInput" type="file" accept="image/*" hidden />
+    </label>
+    <button id="hsToggleBtn" class="badge-btn" title="Munculkan atau sembunyikan screenshot HS">HS: OFF</button>
+  </div>
 
-    <section class="controls-card">
-      <div class="panel-shell">
-        <div class="scroll-rail" id="scrollRail" role="slider" aria-label="Scroll panel pengaturan" aria-orientation="vertical" tabindex="0">
-          <div class="scroll-thumb" id="scrollThumb"></div>
-        </div>
-        <div class="controls-scroll" id="controlsScroll">
-          <section class="panel active" id="sp">
-            <div class="sect">SEARCH BAR</div>
-            <div class="switchrow"><label for="son">Tampilkan Search Bar</label><label class="switch"><input id="son" type="checkbox" checked><span class="track"></span></label></div>
-            <div class="switchrow"><label for="smag">Tampilkan kaca pembesar</label><label class="switch"><input id="smag" type="checkbox" checked><span class="track"></span></label></div>
-            <div class="control">
-              <div class="ch"><label>Gaya kaca</label><span class="value" id="sstylev">Liquid</span></div>
-              <div class="seg" data-style-group="sstyle">
-                <button class="seg-btn active" type="button" data-val="liquid">Liquid</button>
-                <button class="seg-btn" type="button" data-val="frosted">Frosted</button>
-                <button class="seg-btn" type="button" data-val="clear">Clear</button>
-              </div>
-            </div>
-            <div class="control"><div class="ch"><label for="sy">Posisi vertikal · Y</label><span class="value" id="syv">0 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sy,-2">−</button><input id="sy" type="range" min="-180" max="180" step="1" value="0"><button class="step-btn" type="button" data-step="sy,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="searchTextInput">Teks Search (kosongkan untuk hapus)</label></div><input class="text-input" id="searchTextInput" type="text" maxlength="24" value="Search" placeholder="Kosongkan untuk tanpa teks..."></div>
-            <div class="control"><div class="ch"><label for="sf">Ukuran huruf Search</label><span class="value" id="sfv">10 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sf,-1">−</button><input id="sf" type="range" min="5" max="16" step="1" value="10"><button class="step-btn" type="button" data-step="sf,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="sw">Lebar Search</label><span class="value" id="swv">58 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sw,-2">−</button><input id="sw" type="range" min="24" max="140" step="1" value="58"><button class="step-btn" type="button" data-step="sw,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="sh">Tinggi Search</label><span class="value" id="shv">20 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sh,-1">−</button><input id="sh" type="range" min="14" max="42" step="1" value="20"><button class="step-btn" type="button" data-step="sh,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="sb">Blur kaca</label><span class="value" id="sbv">10 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sb,-1">−</button><input id="sb" type="range" min="0" max="28" step="1" value="10"><button class="step-btn" type="button" data-step="sb,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="so">Intensitas kaca</label><span class="value" id="sov">24%</span></div><div class="stepper"><button class="step-btn" type="button" data-step="so,-2">−</button><input id="so" type="range" min="5" max="75" step="1" value="24"><button class="step-btn" type="button" data-step="so,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="sr">Radius sudut</label><span class="value" id="srv">18 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="sr,-2">−</button><input id="sr" type="range" min="6" max="60" step="1" value="18"><button class="step-btn" type="button" data-step="sr,2">+</button></div></div>
-            <div class="control">
-              <div class="sect" style="margin-top:0">WARNA & OPASITAS SEARCH</div>
-              <div class="colors-grid">
-                <div class="color-card">
-                  <div class="color-top"><span>Tint kaca</span><input id="st" type="color" value="#ffffff"></div>
-                  <div class="alpha-row"><input id="sto" type="range" min="0" max="100" step="1" value="26"><span class="alpha-val" id="stov">26%</span></div>
-                </div>
-                <div class="color-card">
-                  <div class="color-top"><span>Garis tepi</span><input id="se" type="color" value="#ffffff"></div>
-                  <div class="alpha-row"><input id="seo" type="range" min="0" max="100" step="1" value="56"><span class="alpha-val" id="seov">56%</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="switchrow"><label for="sshine">Pantulan & refleksi kaca</label><label class="switch"><input id="sshine" type="checkbox" checked><span class="track"></span></label></div>
-          </section>
-
-          <section class="panel" id="dp">
-            <div class="sect">DOCK BAR</div>
-            <div class="control guide-control">
-              <div class="ch"><label>Panduan Home Screen</label><span class="value" id="guideStatus">Belum ada</span></div>
-              <p class="note" style="margin:0 0 10px">Unggah screenshot Home Screen asli HP kamu untuk mencocokkan posisi Dock & refleksi ikon.</p>
-              <button class="upload" id="guideUpload" type="button">＋ Unggah screenshot Home Screen</button>
-              <input id="guideFile" type="file" accept="image/*" hidden>
-              <div class="switchrow" style="margin-top:10px"><label for="guideOn">Tampilkan panduan</label><label class="switch"><input id="guideOn" type="checkbox" checked disabled><span class="track"></span></label></div>
-              <div class="ch"><label for="guideOpacity">Transparansi panduan</label><span class="value" id="guideOpacityv">35%</span></div>
-              <input id="guideOpacity" type="range" min="10" max="80" step="1" value="35" disabled>
-              <button class="btn" id="guideRemove" type="button" style="width:100%;margin-top:8px" disabled>Hapus screenshot panduan</button>
-            </div>
-            <div class="switchrow"><label for="don">Tampilkan Dock Bar</label><label class="switch"><input id="don" type="checkbox" checked><span class="track"></span></label></div>
-            <div class="control">
-              <div class="ch"><label>Gaya kaca</label><span class="value" id="dstylev">Liquid</span></div>
-              <div class="seg" data-style-group="dstyle">
-                <button class="seg-btn active" type="button" data-val="liquid">Liquid</button>
-                <button class="seg-btn" type="button" data-val="frosted">Frosted</button>
-                <button class="seg-btn" type="button" data-val="clear">Clear</button>
-              </div>
-            </div>
-            <div class="control"><div class="ch"><label for="dx">Posisi horizontal · X</label><span class="value" id="dxv">0 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="dx,-2">−</button><input id="dx" type="range" min="-140" max="140" step="1" value="0"><button class="step-btn" type="button" data-step="dx,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="dy">Posisi vertikal · Y</label><span class="value" id="dyv">0 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="dy,-2">−</button><input id="dy" type="range" min="-230" max="230" step="1" value="0"><button class="step-btn" type="button" data-step="dy,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="dw">Lebar Dock</label><span class="value" id="dwv">88%</span></div><div class="stepper"><button class="step-btn" type="button" data-step="dw,-1">−</button><input id="dw" type="range" min="55" max="100" step="1" value="88"><button class="step-btn" type="button" data-step="dw,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="dh">Tinggi Dock</label><span class="value" id="dhv">12%</span></div><div class="stepper"><button class="step-btn" type="button" data-step="dh,-1">−</button><input id="dh" type="range" min="7" max="24" step="1" value="12"><button class="step-btn" type="button" data-step="dh,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="db">Blur kaca</label><span class="value" id="dbv">12 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="db,-1">−</button><input id="db" type="range" min="0" max="28" step="1" value="12"><button class="step-btn" type="button" data-step="db,1">+</button></div></div>
-            <div class="control"><div class="ch"><label for="do">Intensitas kaca</label><span class="value" id="dov">26%</span></div><div class="stepper"><button class="step-btn" type="button" data-step="do,-2">−</button><input id="do" type="range" min="5" max="75" step="1" value="26"><button class="step-btn" type="button" data-step="do,2">+</button></div></div>
-            <div class="control"><div class="ch"><label for="dr">Radius sudut</label><span class="value" id="drv">30 px</span></div><div class="stepper"><button class="step-btn" type="button" data-step="dr,-2">−</button><input id="dr" type="range" min="8" max="70" step="1" value="30"><button class="step-btn" type="button" data-step="dr,2">+</button></div></div>
-            <div class="control">
-              <div class="sect" style="margin-top:0">WARNA & OPASITAS DOCK</div>
-              <div class="colors-grid">
-                <div class="color-card">
-                  <div class="color-top"><span>Tint kaca</span><input id="dt" type="color" value="#dce6ff"></div>
-                  <div class="alpha-row"><input id="dto" type="range" min="0" max="100" step="1" value="28"><span class="alpha-val" id="dtov">28%</span></div>
-                </div>
-                <div class="color-card">
-                  <div class="color-top"><span>Garis tepi</span><input id="de" type="color" value="#ffffff"></div>
-                  <div class="alpha-row"><input id="deo" type="range" min="0" max="100" step="1" value="60"><span class="alpha-val" id="deov">60%</span></div>
-                </div>
-              </div>
-            </div>
-            <div class="switchrow"><label for="shine">Pantulan & refleksi kaca</label><label class="switch"><input id="shine" type="checkbox" checked><span class="track"></span></label></div>
-          </section>
-
-          <div class="bottom">
-            <button class="btn" id="resetPanel" type="button">Reset menu ini</button>
-            <button class="btn primary" id="export2" type="button">Export PNG</button>
-          </div>
-        </div>
-      </div>
-
-      <nav class="tabs">
-        <button class="tab active" data-tab="sp" type="button">Posisi / Search</button>
-        <button class="tab" data-tab="dp" type="button">Kaca / Dock</button>
-      </nav>
-    </section>
+  <main>
+    <div class="phone-wrap">
+      <canvas id="previewCanvas" width="540" height="1200"></canvas>
+      <img id="hsOverlayImg" class="hidden" alt="Home Screen Overlay" />
+    </div>
   </main>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const phone=$('phone'),wall=$('wall'),search=$('search'),dock=$('dock'),mag=$('mag'),searchTextEl=$('searchText');
-const controlsScroll=$('controlsScroll'),scrollRail=$('scrollRail'),scrollThumb=$('scrollThumb');
-const DOCK_BASE_RATIO=.03;
-let uploadedImage=null,guideImage=null,objectUrl=null,guideObjectUrl=null,activePanel='sp',toastTimer=null;
-let sStyle='liquid',dStyle='liquid';
-const wallFit='cover';
-const num=id=>Number($(id).value);
-const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const rgba=(hex,a)=>{
-  const c=(hex||'').replace('#','');
-  if(c.length!==6)return `rgba(255,255,255,${a})`;
-  const v=parseInt(c,16);
-  return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${clamp(a,0,1)})`;
-};
-function toast(msg){
-  const el=$('toast');el.textContent=msg;el.classList.add('show');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2000);
-}
-function setValueLabel(id,suffix){$(id+'v').textContent=num(id)+suffix}
+  <footer>
+    <div class="sub-controls-wrap" id="posisiWrap">
+      <div class="sub-controls" id="posisiModes">
+        <button data-pos="offsetX" class="active-pill">Offset X</button>
+        <button data-pos="offsetY">Offset Y</button>
+        <button data-pos="dockWidth">Lebar dock</button>
+        <button data-pos="dockHeight">Tinggi dock</button>
+        <button data-pos="dockRadius">Radius sudut</button>
+      </div>
+    </div>
 
-/* Slider scroll vertikal di sisi kiri panel */
-function syncScrollRail(){
-  const maxScroll=Math.max(0,controlsScroll.scrollHeight-controlsScroll.clientHeight);
-  const railH=scrollRail.clientHeight||1;
-  if(maxScroll<=1){
-    scrollThumb.style.height=Math.max(28,railH-8)+'px';
-    scrollThumb.style.top='4px';
-    scrollRail.setAttribute('aria-valuenow','0');
-    return;
-  }
-  const ratio=controlsScroll.clientHeight/controlsScroll.scrollHeight;
-  const thumbH=clamp(railH*ratio,38,railH-8);
-  const travel=Math.max(1,railH-8-thumbH);
-  const pct=clamp(controlsScroll.scrollTop/maxScroll,0,1);
-  scrollThumb.style.height=thumbH+'px';
-  scrollThumb.style.top=(4+pct*travel)+'px';
-  scrollRail.setAttribute('aria-valuenow',String(Math.round(pct*100)));
-}
-controlsScroll.addEventListener('scroll',syncScrollRail,{passive:true});
+    <div class="sub-controls-wrap hidden" id="kacaWrap">
+      <div class="sub-controls" id="kacaModes">
+        <button data-kaca="height">Tinggi refraksi</button>
+        <button data-kaca="amount" class="active-pill">Jumlah refraksi</button>
+        <button data-kaca="inner">Refraksi dalam</button>
+        <button data-kaca="blur">Buram</button>
+      </div>
+    </div>
 
-(()=>{
-  let dragging=false;
-  const setScrollFromClientY=clientY=>{
-    const rect=scrollRail.getBoundingClientRect();
-    const thumbH=scrollThumb.offsetHeight||44;
-    const travel=Math.max(1,rect.height-8-thumbH);
-    const pos=clamp(clientY-rect.top-4-thumbH/2,0,travel);
-    const maxScroll=Math.max(0,controlsScroll.scrollHeight-controlsScroll.clientHeight);
-    controlsScroll.scrollTop=(pos/travel)*maxScroll;
-  };
-  scrollRail.addEventListener('pointerdown',e=>{
-    dragging=true;
-    scrollRail.classList.add('dragging');
-    scrollRail.setPointerCapture(e.pointerId);
-    setScrollFromClientY(e.clientY);
-    e.preventDefault();
-  });
-  scrollRail.addEventListener('pointermove',e=>{
-    if(!dragging)return;
-    setScrollFromClientY(e.clientY);
-  });
-  const stop=()=>{dragging=false;scrollRail.classList.remove('dragging');};
-  scrollRail.addEventListener('pointerup',stop);
-  scrollRail.addEventListener('pointercancel',stop);
-  scrollRail.addEventListener('lostpointercapture',stop);
-})();
+    <div class="sub-controls-wrap hidden" id="warnaWrap">
+      <div class="sub-controls" id="warnaModes">
+        <label class="btn" style="gap:6px;">
+          Tint <input id="tintInput" type="color" value="#dce0f0" />
+        </label>
+        <button data-tint="netral" class="active-pill">Netral</button>
+        <button data-tint="terang">Terang</button>
+        <button data-tint="gelap">Gelap</button>
+      </div>
+    </div>
 
-const STYLE_PRESETS={
-  liquid:{
-    blurMult:1.05,sat:230,con:115,bright:1.06,
-    tintFillMult:.52,tintGradMult:.24,rimMult:1.15,
-    caustic:.50,streak:.36,refl:.34,label:'Liquid'
-  },
-  frosted:{
-    blurMult:1.55,sat:112,con:96,bright:.97,
-    tintFillMult:1.15,tintGradMult:.58,rimMult:.62,
-    caustic:.14,streak:.06,refl:.12,label:'Frosted'
-  },
-  clear:{
-    blurMult:.32,sat:260,con:119,bright:1.10,
-    tintFillMult:.16,tintGradMult:.06,rimMult:1.30,
-    caustic:.62,streak:.44,refl:.42,label:'Clear'
-  }
-};
+    <div class="row" id="sliderHeader">
+      <span id="metricLabel">Offset X</span>
+      <span id="valLabel">0 px</span>
+    </div>
 
-function syncRefractionImages(){
-  const active=!!guideObjectUrl&&$('guideOn').checked;
-  [$('searchReflImg'),$('dockReflImg')].forEach(img=>{
-    if(!img)return;
-    if(active){img.src=guideObjectUrl;img.hidden=false;}
-    else{img.removeAttribute('src');img.hidden=true;}
-  });
-}
+    <div class="row" id="sliderRow">
+      <button id="minusBtn" class="step-btn">-</button>
+      <input id="slider" type="range" min="-120" max="120" step="1" value="0" />
+      <button id="plusBtn" class="step-btn">+</button>
+    </div>
 
-function applyGlassStyle(el,styleMode,opts){
-  const p=STYLE_PRESETS[styleMode]||STYLE_PRESETS.liquid;
-  el.classList.remove('style-liquid','style-frosted','style-clear');
-  el.classList.add('style-'+styleMode);
-  el.classList.toggle('no-shine',!opts.shine);
+    <div class="tabs">
+      <button class="active" data-tab="posisi">Posisi</button>
+      <button data-tab="kaca">Kaca</button>
+      <button data-tab="warna">Warna</button>
+    </div>
+  </footer>
 
-  const blurPx=clamp(opts.blur*p.blurMult,0,42);
-  const tintBase=clamp((opts.tintOpacity/100)*(opts.amount*1.25+.12)*p.tintFillMult,.015,.72);
-  const gradTop=clamp(tintBase+p.tintGradMult*.22,.02,.78);
-  const edgeAlpha=clamp((opts.edgeOpacity/100)*p.rimMult,0,1);
-  const causticA=opts.shine?clamp(p.caustic*(.55+opts.amount),0,.85):0;
-  const streakA=opts.shine?clamp(p.streak*(.5+opts.amount),0,.65):0;
-  const reflA=opts.shine?clamp(p.refl*(.45+opts.amount),0,.62):0;
+  <script>
+    // Rasio terkunci 9:20 agar presisi dengan wallpaper & screenshot 1080x2400
+    const BASE_W = 540;
+    const BASE_H = 1200;
 
-  el.style.setProperty('--g-blur',blurPx.toFixed(1)+'px');
-  el.style.setProperty('--g-sat',p.sat+'%');
-  el.style.setProperty('--g-con',p.con+'%');
-  el.style.setProperty('--g-bright',String(p.bright));
-  el.style.setProperty('--g-rim-a',edgeAlpha.toFixed(3));
-  el.style.setProperty('--g-caustic-a',causticA.toFixed(3));
-  el.style.setProperty('--g-streak-a',streakA.toFixed(3));
-  el.style.setProperty('--g-refl-a',reflA.toFixed(3));
-  el.style.setProperty(
-    '--g-tint-bg',
-    `linear-gradient(155deg,${rgba(opts.tint,gradTop)} 0%,${rgba(opts.tint,tintBase*.55)} 45%,rgba(255,255,255,${.02+opts.amount*.08}) 74%,${rgba(opts.tint,tintBase*.85)} 100%)`
-  );
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+    const hsOverlayImg = document.getElementById("hsOverlayImg");
 
-  el.style.borderColor=rgba(opts.edge,edgeAlpha);
-  el.style.boxShadow=opts.shine
-    ?`inset 0 1px 0 ${rgba(opts.edge,clamp(edgeAlpha*1.12,0,.95))},inset 0 -1px 1px rgba(255,255,255,.24),0 12px 28px rgba(6,10,20,.42)`
-    :`inset 0 0 0 1px ${rgba(opts.edge,clamp(edgeAlpha*.45,0,.45))},0 8px 20px rgba(6,10,20,.28)`;
-}
+    let uploadedImg = null;
+    let hsImgUrl = null;
+    let rafId = null;
 
-function update(){
-  const rect=phone.getBoundingClientRect();
-  const h=phone.clientHeight||rect.height||1;
-  const w=phone.clientWidth||rect.width||1;
-
-  const dockHeightPx=h*num('dh')/100;
-  const base=h*.80;
-  const searchH=num('sh');
-  const searchHalf=searchH/2;
-
-  const minCenter=Math.max(h*.55,searchHalf+6);
-  const maxCenter=Math.max(minCenter,h-searchHalf);
-  const minY=Math.ceil(minCenter-base);
-  const maxY=Math.floor(maxCenter-base);
-
-  $('sy').min=String(minY);
-  $('sy').max=String(Math.max(minY,maxY));
-  $('sy').value=String(clamp(num('sy'),Number($('sy').min),Number($('sy').max)));
-
-  const dockW=w*num('dw')/100,dockHalfX=(w-dockW)/2;
-  $('dx').min=String(Math.ceil(-dockHalfX));
-  $('dx').max=String(Math.floor(dockHalfX));
-  $('dy').min=String(Math.ceil(-h*DOCK_BASE_RATIO));
-  $('dy').max=String(Math.floor(h*(1-DOCK_BASE_RATIO)-dockHeightPx));
-  $('dx').value=String(clamp(num('dx'),Number($('dx').min),Number($('dx').max)));
-  $('dy').value=String(clamp(num('dy'),Number($('dy').min),Number($('dy').max)));
-
-  [['sy',' px'],['sf',' px'],['sw',' px'],['sh',' px'],['sb',' px'],['so','%'],['sr',' px'],
-   ['sto','%'],['seo','%'],
-   ['dx',' px'],['dy',' px'],['dw','%'],['dh','%'],['db',' px'],['do','%'],['dr',' px'],
-   ['dto','%'],['deo','%']]
-    .forEach(([id,s])=>setValueLabel(id,s));
-
-  $('sstylev').textContent=(STYLE_PRESETS[sStyle]||STYLE_PRESETS.liquid).label;
-  $('dstylev').textContent=(STYLE_PRESETS[dStyle]||STYLE_PRESETS.liquid).label;
-  $('modePill').textContent=(STYLE_PRESETS[dStyle]||STYLE_PRESETS.liquid).label+' Glass · 9:19.5';
-
-  search.classList.toggle('hidden',!$('son').checked);
-  dock.classList.toggle('hidden',!$('don').checked);
-
-  search.style.left='50%';
-  search.style.top=`calc(80% + ${num('sy')}px)`;
-  search.style.width=num('sw')+'px';
-  search.style.height=num('sh')+'px';
-  search.style.borderRadius=num('sr')+'px';
-
-  const showMag=$('smag').checked;
-  const label=$('searchTextInput').value.trim();
-  mag.classList.toggle('hidden',!showMag);
-  searchTextEl.classList.toggle('hidden',!label);
-  searchTextEl.textContent=label;
-
-  const fitScale=Math.min(1,num('sw')/84,num('sh')/26);
-  const maxFont=label
-    ?Math.max(4,(num('sw')-12)/(Math.max(1,label.length)*.58+(showMag?1.45:0)))
-    :Math.max(5,num('sh')*.62);
-  const actualFont=Math.max(4,Math.min(num('sf')*fitScale,maxFont));
-  const actualMag=actualFont*1.2;
-  search.style.fontSize=actualFont+'px';search.dataset.fontSize=String(actualFont);
-  mag.style.fontSize=actualMag+'px';mag.dataset.fontSize=String(actualMag);
-  search.style.gap=(showMag&&label)?Math.max(2,actualFont*.32)+'px':'0px';
-
-  applyGlassStyle(search,sStyle,{
-    blur:num('sb'),amount:num('so')/100,tint:$('st').value,tintOpacity:num('sto'),
-    edge:$('se').value,edgeOpacity:num('seo'),shine:$('sshine').checked
-  });
-
-  dock.style.left=`calc(50% + ${num('dx')}px)`;
-  dock.style.bottom=`calc(${DOCK_BASE_RATIO*100}% + ${num('dy')}px)`;
-  dock.style.width=num('dw')+'%';
-  dock.style.height=num('dh')+'%';
-  dock.style.borderRadius=num('dr')+'px';
-
-  applyGlassStyle(dock,dStyle,{
-    blur:num('db'),amount:num('do')/100,tint:$('dt').value,tintOpacity:num('dto'),
-    edge:$('de').value,edgeOpacity:num('deo'),shine:$('shine').checked
-  });
-  requestAnimationFrame(syncScrollRail);
-}
-
-document.querySelectorAll('[data-style-group]').forEach(group=>{
-  const key=group.dataset.styleGroup;
-  group.querySelectorAll('.seg-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const val=btn.dataset.val;
-      if(key==='sstyle')sStyle=val;else dStyle=val;
-      group.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b===btn));
-      update();
-    });
-  });
-});
-
-/* Drag slider hanya mengunci setelah arah horizontal jelas dominan */
-document.querySelectorAll('input[type=range]:not(#guideOpacity)').forEach(range=>{
-  let drag=null;
-  const sensitivity=0.38;
-  range.addEventListener('pointerdown',e=>{
-    const rect=range.getBoundingClientRect();
-    if(!rect.width)return;
-    drag={
-      pointerId:e.pointerId,
-      startX:e.clientX,startY:e.clientY,
-      startVal:Number(range.value),
-      min:Number(range.min),max:Number(range.max),
-      step:Number(range.step)||1,width:rect.width,
-      locked:false
+    const state = {
+      showSearch: true,
+      searchOffsetY: 0,
+      searchText: "Search",
+      showHs: false,
+      tab: "posisi",
+      posMode: "offsetX",
+      kacaMode: "amount",
+      offsetX: 0,
+      offsetY: 0,
+      dockWidth: 494,
+      dockHeight: 186,
+      dockRadius: 64,
+      refractionHeight: 38,
+      refractionAmount: 22,
+      innerRefraction: 0.42,
+      blur: 2.6,
+      tintHex: "#dce0f0",
+      tintAlpha: 0.08,
+      brightness: 0,
     };
-  });
-  range.addEventListener('pointermove',e=>{
-    if(!drag||e.pointerId!==drag.pointerId)return;
-    const dx=e.clientX-drag.startX;
-    const dy=e.clientY-drag.startY;
-    if(!drag.locked){
-      if(Math.abs(dy)>Math.abs(dx)+6){drag=null;return;}
-      if(Math.abs(dx)>8){
-        drag.locked=true;
-        try{range.setPointerCapture(e.pointerId);}catch(_){}
-      }else{
+
+    const configs = {
+      offsetX:    { label: "Offset X", min: -120, max: 120, step: 1, unit: "px", get: () => state.offsetX, set: (v) => (state.offsetX = v) },
+      offsetY:    { label: "Offset Y", min: -360, max: 50, step: 1, unit: "px", get: () => state.offsetY, set: (v) => (state.offsetY = v) },
+      dockWidth:  { label: "Lebar dock", min: 220, max: 520, step: 2, unit: "px", get: () => state.dockWidth, set: (v) => (state.dockWidth = v) },
+      dockHeight: { label: "Tinggi dock", min: 110, max: 380, step: 2, unit: "px", get: () => state.dockHeight, set: (v) => (state.dockHeight = v) },
+      dockRadius: { label: "Radius sudut", min: 8, max: 140, step: 1, unit: "px", get: () => state.dockRadius, set: (v) => (state.dockRadius = v) },
+      height:     { label: "Tinggi refraksi", min: 6, max: 90, step: 1, unit: "px", get: () => state.refractionHeight, set: (v) => (state.refractionHeight = v) },
+      amount:     { label: "Jumlah refraksi", min: 0, max: 44, step: 1, unit: "px", get: () => state.refractionAmount, set: (v) => (state.refractionAmount = v) },
+      inner:      { label: "Refraksi dalam", min: 0, max: 1, step: 0.05, unit: "", get: () => state.innerRefraction, set: (v) => (state.innerRefraction = v) },
+      blur:       { label: "Buram", min: 0, max: 20, step: 0.2, unit: "px", get: () => state.blur, set: (v) => (state.blur = v) },
+      brightness: { label: "Gelap / Terang", min: -100, max: 100, step: 2, unit: "%", get: () => state.brightness, set: (v) => (state.brightness = v) },
+    };
+
+    function activeKey() {
+      if (state.tab === "posisi") return state.posMode;
+      if (state.tab === "kaca") return state.kacaMode;
+      return "brightness";
+    }
+
+    function fmt(v) {
+      const n = Number(v);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+    }
+
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "");
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16),
+      };
+    }
+
+    function syncUI() {
+      const sBtn = document.getElementById("searchToggleBtn");
+      sBtn.textContent = `Search: ${state.showSearch ? "ON" : "OFF"}`;
+      sBtn.classList.toggle("toggle-on", state.showSearch);
+
+      const hsBtn = document.getElementById("hsToggleBtn");
+      hsBtn.textContent = `HS: ${state.showHs ? "ON" : "OFF"}`;
+      hsBtn.classList.toggle("toggle-on", state.showHs);
+      hsOverlayImg.classList.toggle("hidden", !state.showHs || !hsImgUrl);
+
+      document.getElementById("posisiWrap").classList.toggle("hidden", state.tab !== "posisi");
+      document.getElementById("kacaWrap").classList.toggle("hidden", state.tab !== "kaca");
+      document.getElementById("warnaWrap").classList.toggle("hidden", state.tab !== "warna");
+
+      const cfg = configs[activeKey()];
+      const slider = document.getElementById("slider");
+      slider.min = cfg.min;
+      slider.max = cfg.max;
+      slider.step = cfg.step;
+      slider.value = cfg.get();
+      document.getElementById("metricLabel").textContent = cfg.label;
+      document.getElementById("valLabel").textContent = `${fmt(cfg.get())}${cfg.unit ? " " + cfg.unit : ""}`;
+    }
+
+    function drawWallpaperCover(targetCtx, w, h) {
+      targetCtx.clearRect(0, 0, w, h);
+
+      if (uploadedImg) {
+        const iw = uploadedImg.naturalWidth || uploadedImg.width;
+        const ih = uploadedImg.naturalHeight || uploadedImg.height;
+        const s = Math.max(w / iw, h / ih);
+        const dw = iw * s;
+        const dh = ih * s;
+        targetCtx.drawImage(uploadedImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
         return;
       }
+
+      const bg = targetCtx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#240512");
+      bg.addColorStop(0.55, "#591339");
+      bg.addColorStop(1, "#1e0510");
+      targetCtx.fillStyle = bg;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const drawPill = (cx, cy, ang, len, rad) => {
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(ang);
+        const g = targetCtx.createLinearGradient(-len / 2, -rad, len / 2, rad);
+        g.addColorStop(0, "#490d2d");
+        g.addColorStop(0.45, "#d65ca3");
+        g.addColorStop(0.75, "#f5bce0");
+        g.addColorStop(1, "#370922");
+        targetCtx.fillStyle = g;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-len / 2, -rad, len, rad * 2, rad);
+        targetCtx.fill();
+        targetCtx.restore();
+      };
+
+      drawPill(w * 0.56, h * 0.25, -0.68, w * 1.28, w * 0.237);
+      drawPill(w * 0.44, h * 0.66, -0.68, w * 1.33, w * 0.248);
     }
-    const span=drag.max-drag.min;
-    const raw=drag.startVal+((dx*sensitivity)/drag.width)*span;
-    const snapped=Math.round(raw/drag.step)*drag.step;
-    range.value=String(clamp(snapped,drag.min,drag.max));
-    update();
-  });
-  const endDrag=e=>{
-    if(!drag||(e&&e.pointerId!==drag.pointerId))return;
-    drag=null;
-  };
-  range.addEventListener('pointerup',endDrag);
-  range.addEventListener('pointercancel',endDrag);
-  range.addEventListener('lostpointercapture',endDrag);
-});
 
-document.querySelectorAll('input[type=range]:not(#guideOpacity),input[type=checkbox]:not(#guideOn),input[type=color],#searchTextInput')
-  .forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update)});
-
-document.querySelectorAll('[data-step]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    const [id,delta]=btn.dataset.step.split(',');
-    const el=$(id);if(!el)return;
-    el.value=String(clamp(Number(el.value)+Number(delta),Number(el.min),Number(el.max)));
-    update();
-  });
-});
-
-function activateTab(tabId){
-  activePanel=tabId==='wp'?'sp':tabId;
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===activePanel));
-  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===activePanel));
-  controlsScroll.scrollTop=0;
-  requestAnimationFrame(syncScrollRail);
-}
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.tab)));
-
-$('uploadTop').addEventListener('click',()=>$('file').click());
-$('guideUpload').addEventListener('click',()=>$('guideFile').click());
-
-$('guideFile').addEventListener('change',e=>{
-  const file=e.target.files&&e.target.files[0];if(!file)return;
-  if(!file.type.startsWith('image/')){toast('Pilih screenshot berupa gambar.');return}
-  if(guideObjectUrl)URL.revokeObjectURL(guideObjectUrl);
-  guideObjectUrl=URL.createObjectURL(file);
-  const im=new Image();
-  im.onload=()=>{
-    guideImage=im;
-    $('homeGuide').src=guideObjectUrl;$('homeGuide').hidden=false;
-    $('guideOn').checked=true;$('guideOn').disabled=false;
-    $('guideOpacity').disabled=false;$('guideRemove').disabled=false;
-    $('guideStatus').textContent=im.naturalWidth+' × '+im.naturalHeight;
-    applyHomeGuide();
-  };
-  im.onerror=()=>toast('Screenshot tidak dapat dibuka.');
-  im.src=guideObjectUrl;
-});
-function applyHomeGuide(){
-  const active=!!guideObjectUrl&&$('guideOn').checked;
-  $('homeGuide').hidden=!active;
-  $('homeGuide').style.opacity=String(num('guideOpacity')/100);
-  $('guideOpacityv').textContent=num('guideOpacity')+'%';
-  syncRefractionImages();
-}
-$('guideOn').addEventListener('change',applyHomeGuide);
-$('guideOpacity').addEventListener('input',applyHomeGuide);
-$('guideRemove').addEventListener('click',()=>{
-  if(guideObjectUrl)URL.revokeObjectURL(guideObjectUrl);
-  guideObjectUrl=null;guideImage=null;
-  $('homeGuide').removeAttribute('src');$('homeGuide').hidden=true;
-  $('guideOn').checked=true;$('guideOn').disabled=true;$('guideOpacity').disabled=true;$('guideRemove').disabled=true;
-  $('guideStatus').textContent='Belum ada';$('guideFile').value='';
-  syncRefractionImages();
-});
-
-$('file').addEventListener('change',e=>{
-  const file=e.target.files&&e.target.files[0];if(!file)return;
-  if(!file.type.startsWith('image/')){toast('Pilih file gambar.');return}
-  if(objectUrl)URL.revokeObjectURL(objectUrl);
-  objectUrl=URL.createObjectURL(file);
-  const im=new Image();
-  im.onload=()=>{
-    uploadedImage=im;wall.style.backgroundImage=`url("${objectUrl}")`;
-    wall.style.backgroundSize=wallFit;
-    toast('Wallpaper dimuat: '+file.name);
-  };
-  im.onerror=()=>toast('Gambar tidak dapat dibuka.');
-  im.src=objectUrl;
-});
-
-function useDefault(){
-  uploadedImage=null;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
-  $('file').value='';wall.style.backgroundImage='';wall.style.backgroundSize=wallFit;
-}
-
-function syncSegUI(groupName,val){
-  const g=document.querySelector(`[data-style-group="${groupName}"]`);
-  if(!g)return;
-  g.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.val===val));
-}
-
-function resetAll(){
-  sStyle='liquid';dStyle='liquid';
-  syncSegUI('sstyle',sStyle);syncSegUI('dstyle',dStyle);
-  $('searchTextInput').value='Search';
-  const vals={sy:0,sf:10,sw:58,sh:20,sb:10,so:24,sr:18,sto:26,seo:56,dx:0,dy:0,dw:88,dh:12,db:12,do:26,dr:30,dto:28,deo:60};
-  Object.entries(vals).forEach(([id,v])=>$(id).value=v);
-  ['son','smag','sshine','don','shine'].forEach(id=>$(id).checked=true);
-  $('st').value='#ffffff';$('se').value='#ffffff';$('dt').value='#dce6ff';$('de').value='#ffffff';
-  useDefault();update();toast('Semua pengaturan direset.');
-}
-$('reset').addEventListener('click',resetAll);
-$('resetPanel').addEventListener('click',()=>{
-  if(activePanel==='sp'){
-    sStyle='liquid';syncSegUI('sstyle',sStyle);
-    const vals={sy:0,sf:10,sw:58,sh:20,sb:10,so:24,sr:18,sto:26,seo:56};
-    Object.entries(vals).forEach(([id,v])=>$(id).value=v);
-    $('searchTextInput').value='Search';$('son').checked=true;$('smag').checked=true;$('sshine').checked=true;$('st').value='#ffffff';$('se').value='#ffffff';
-  }else{
-    dStyle='liquid';syncSegUI('dstyle',dStyle);
-    const vals={dx:0,dy:0,dw:88,dh:12,db:12,do:26,dr:30,dto:28,deo:60};
-    Object.entries(vals).forEach(([id,v])=>$(id).value=v);
-    $('don').checked=true;$('shine').checked=true;$('dt').value='#dce6ff';$('de').value='#ffffff';
-  }
-  update();toast('Menu aktif direset.');
-});
-
-function rounded(c,x,y,w,h,r){
-  r=Math.max(0,Math.min(r,w/2,h/2));
-  c.beginPath();c.moveTo(x+r,y);
-  c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
-  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
-}
-function drawDefault(c,w,h){
-  const g=c.createLinearGradient(0,0,w,h);
-  g.addColorStop(0,'#57423b');g.addColorStop(.36,'#c8b7a8');g.addColorStop(.68,'#4b4858');g.addColorStop(1,'#ded2c5');
-  c.fillStyle=g;c.fillRect(0,0,w,h);
-  [[.82,.15,.34,'#f6eadb'],[.18,.72,.48,'#25263b'],[.15,.12,.34,'#d5bda5']].forEach(([x,y,r,col])=>{
-    const z=c.createRadialGradient(w*x,h*y,0,w*x,h*y,w*r);
-    z.addColorStop(0,col+'bb');z.addColorStop(1,col+'00');c.fillStyle=z;c.fillRect(0,0,w,h);
-  });
-}
-function drawImageCover(c,im,w,h,fit){
-  const s=fit==='contain'?Math.min(w/im.width,h/im.height):Math.max(w/im.width,h/im.height);
-  const dw=im.width*s,dh=im.height*s;
-  c.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);
-}
-function renderGlass(c,p,r,opts,backgroundCanvas,reflSourceCanvas){
-  const preset=STYLE_PRESETS[opts.style]||STYLE_PRESETS.liquid;
-  const blurPx=clamp(opts.blur*preset.blurMult,0,140);
-  const tintBase=clamp((opts.tintOpacity/100)*(opts.amount*1.25+.12)*preset.tintFillMult,.015,.72);
-  const edgeAlpha=clamp((opts.edgeOpacity/100)*preset.rimMult,0,1);
-
-  c.save();rounded(c,p.x,p.y,p.w,p.h,r);c.clip();
-  if(backgroundCanvas&&blurPx>0){
-    const pad=Math.ceil(blurPx*2.2);
-    c.save();
-    c.filter=`blur(${Math.max(1,blurPx*.65)}px) saturate(${preset.sat}%) contrast(${preset.con}%) brightness(${preset.bright})`;
-    c.drawImage(backgroundCanvas,-pad,-pad,backgroundCanvas.width+pad*2,backgroundCanvas.height+pad*2);
-    c.restore();
-  }
-  if(opts.shine&&reflSourceCanvas){
-    const reflA=clamp(preset.refl*(.45+opts.amount),0,.62);
-    c.save();
-    c.globalAlpha=reflA;
-    c.translate(p.x,p.y+p.h);
-    c.scale(1,-1);
-    c.filter='blur(6px) saturate(160%) brightness(1.18)';
-    c.drawImage(reflSourceCanvas,0,0,p.w,p.h);
-    c.restore();
-  }
-  c.fillStyle=rgba(opts.tint,tintBase);c.fillRect(p.x,p.y,p.w,p.h);
-  const wash=c.createLinearGradient(p.x,p.y,p.x+p.w,p.y+p.h);
-  wash.addColorStop(0,rgba(opts.tint,clamp(tintBase+preset.tintGradMult*.22,.02,.78)));
-  wash.addColorStop(.5,'rgba(255,255,255,.03)');
-  wash.addColorStop(1,rgba(opts.tint,tintBase*.85));
-  c.fillStyle=wash;c.fillRect(p.x,p.y,p.w,p.h);
-  if(opts.shine){
-    const causticA=clamp(preset.caustic*(.55+opts.amount),0,.85);
-    const glow=c.createRadialGradient(p.x+p.w*.18,p.y-p.h*.15,0,p.x+p.w*.22,p.y,Math.max(p.w,p.h)*.95);
-    glow.addColorStop(0,rgba(opts.edge,causticA));
-    glow.addColorStop(.38,'rgba(255,255,255,.14)');
-    glow.addColorStop(1,'rgba(255,255,255,0)');
-    c.fillStyle=glow;c.fillRect(p.x,p.y,p.w,p.h);
-    const streak=c.createLinearGradient(p.x,p.y,p.x+p.w,p.y+p.h);
-    const sA=clamp(preset.streak*(.5+opts.amount),0,.65);
-    streak.addColorStop(.16,'rgba(255,255,255,0)');
-    streak.addColorStop(.30,`rgba(255,255,255,${sA})`);
-    streak.addColorStop(.45,'rgba(255,255,255,0)');
-    streak.addColorStop(.74,`rgba(220,238,255,${sA*.75})`);
-    streak.addColorStop(.90,'rgba(255,255,255,0)');
-    c.fillStyle=streak;c.fillRect(p.x,p.y,p.w,p.h);
-  }
-  c.restore();
-  c.save();rounded(c,p.x,p.y,p.w,p.h,r);c.lineWidth=Math.max(1.2,p.w*.0024);c.strokeStyle=rgba(opts.edge,edgeAlpha);c.stroke();
-  rounded(c,p.x+2,p.y+2,p.w-4,p.h-4,Math.max(1,r-2));c.lineWidth=Math.max(.8,p.w*.0013);c.strokeStyle=rgba(opts.edge,clamp(edgeAlpha*.42,0,.45));c.stroke();
-  c.restore();
-}
-function exportPNG(){
-  try{
-    const rect=phone.getBoundingClientRect(),scale=1080/rect.width,w=1080,h=Math.round(rect.height*scale);
-    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
-    if(!c)throw new Error('Canvas tidak tersedia');
-    drawDefault(c,w,h);
-    if(uploadedImage)drawImageCover(c,uploadedImage,w,h,wallFit);
-    const bg=document.createElement('canvas');bg.width=w;bg.height=h;bg.getContext('2d').drawImage(cv,0,0);
-    let reflCanvas=null;
-    if(guideImage&&$('guideOn').checked){
-      reflCanvas=document.createElement('canvas');reflCanvas.width=w;reflCanvas.height=h;
-      const rc=reflCanvas.getContext('2d');
-      rc.globalAlpha=num('guideOpacity')/100;
-      rc.drawImage(guideImage,0,0,w,h);
+    function roundRect(c, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      c.beginPath();
+      c.roundRect(x, y, w, h, rr);
     }
-    const pos=el=>{const b=el.getBoundingClientRect();return{x:(b.left-rect.left)*scale,y:(b.top-rect.top)*scale,w:b.width*scale,h:b.height*scale}};
-    if($('son').checked){
-      const p=pos(search);
-      renderGlass(c,p,num('sr')*scale,{
-        style:sStyle,tint:$('st').value,tintOpacity:num('sto'),
-        edge:$('se').value,edgeOpacity:num('seo'),
-        amount:num('so')/100,blur:num('sb')*scale,shine:$('sshine').checked
-      },bg,reflCanvas);
-      const showMag=$('smag').checked;
-      const label=$('searchTextInput').value.trim();
-      const fs=Number(search.dataset.fontSize||10)*scale,magFs=Number(mag.dataset.fontSize||12)*scale;
-      const gap=(showMag&&label)?Math.max(2,fs*.32):0,icon='⌕';
-      c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='left';
-      c.font=`${magFs}px system-ui`;const iw=showMag?c.measureText(icon).width:0;
-      c.font=`${fs}px system-ui`;const tw=label?c.measureText(label).width:0;
-      let left=p.x+p.w/2-(iw+gap+tw)/2;
-      if(showMag){c.font=`${magFs}px system-ui`;c.fillText(icon,left,p.y+p.h/2);left+=iw+gap;}
-      if(label){c.font=`${fs}px system-ui`;c.fillText(label,left,p.y+p.h/2);}
-    }
-    if($('don').checked){
-      const p=pos(dock);
-      renderGlass(c,p,num('dr')*scale,{
-        style:dStyle,tint:$('dt').value,tintOpacity:num('dto'),
-        edge:$('de').value,edgeOpacity:num('deo'),
-        amount:num('do')/100,blur:num('db')*scale,shine:$('shine').checked
-      },bg,reflCanvas);
-    }
-    cv.toBlob(blob=>{
-      if(!blob){toast('PNG gagal dibuat.');return}
-      const u=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=u;a.download='DockStudio-V3-Wallpaper.png';
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(u),1500);
-      toast('PNG berhasil diekspor.');
-    },'image/png');
-  }catch(err){console.error(err);toast('Ekspor gagal: '+err.message)}
-}
-$('export').addEventListener('click',exportPNG);
-$('export2').addEventListener('click',exportPNG);
 
-function enableDrag(el,xid,yid=null){
-  let start=null;
-  el.addEventListener('pointerdown',e=>{
-    if(el.classList.contains('hidden'))return;
-    const rect=phone.getBoundingClientRect();
-    start={
-      x:e.clientX,y:e.clientY,
-      ox:xid?num(xid):0,oy:yid?num(yid):0,
-      w:rect.width||315,h:rect.height||(315*19.5/9)
+    function sdRoundedBox(px, py, cx, cy, halfW, halfH, r) {
+      const qx = Math.abs(px - cx) - (halfW - r);
+      const qy = Math.abs(py - cy) - (halfH - r);
+      const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+      const inside = Math.min(Math.max(qx, qy), 0);
+      return outside + inside - r;
+    }
+
+    function drawSearchIcon(targetCtx, cx, cy, size) {
+      targetCtx.save();
+      targetCtx.strokeStyle = "rgba(245,247,252,0.92)";
+      targetCtx.lineWidth = Math.max(1.2, size * 0.13);
+      targetCtx.lineCap = "round";
+      const r = size * 0.34;
+      targetCtx.beginPath();
+      targetCtx.arc(cx - size * 0.08, cy - size * 0.08, r, 0, Math.PI * 2);
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx + r * 0.58, cy + r * 0.58);
+      targetCtx.lineTo(cx + size * 0.42, cy + size * 0.42);
+      targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    function renderSceneTo(targetCtx, w, h) {
+      const k = w / BASE_W;
+
+      const wallC = document.createElement("canvas");
+      wallC.width = w;
+      wallC.height = h;
+      drawWallpaperCover(wallC.getContext("2d"), w, h);
+
+      targetCtx.clearRect(0, 0, w, h);
+      targetCtx.drawImage(wallC, 0, 0);
+
+      const scale = 0.5;
+      const sw = Math.max(1, Math.round(w * scale));
+      const sh = Math.max(1, Math.round(h * scale));
+
+      const srcC = document.createElement("canvas");
+      srcC.width = sw;
+      srcC.height = sh;
+      const srcCctx = srcC.getContext("2d");
+      srcCctx.filter = `blur(${Math.max(0.5, state.blur * 0.9 * k)}px)`;
+      srcCctx.drawImage(wallC, 0, 0, sw, sh);
+      srcCctx.filter = "none";
+
+      const dispC = document.createElement("canvas");
+      dispC.width = sw;
+      dispC.height = sh;
+      const dispCctx = dispC.getContext("2d");
+
+      const tintRgb = hexToRgb(state.tintHex);
+
+      function renderIdscGlass(boxX, boxY, boxW, boxH, boxR, factor) {
+        // 0. Drop shadow lembut agar dock terasa timbul
+        targetCtx.save();
+        targetCtx.shadowColor = "rgba(0, 0, 0, 0.34)";
+        targetCtx.shadowBlur = 24 * k;
+        targetCtx.shadowOffsetY = 8 * k;
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.01)";
+        roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
+        targetCtx.fill();
+        targetCtx.restore();
+
+        // 1. Base frosted blur
+        targetCtx.save();
+        roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
+        targetCtx.clip();
+        targetCtx.filter = `blur(${Math.max(0.6, state.blur * 1.15 * k)}px)`;
+        targetCtx.drawImage(wallC, 0, 0);
+        targetCtx.filter = "none";
+        targetCtx.restore();
+
+        // 2. Refraksi bevel khas iDSC
+        const amp = state.refractionAmount * factor * k;
+        const innerStrength = state.innerRefraction;
+        if (amp > 0.1 || innerStrength > 0.01) {
+          const srcData = srcCctx.getImageData(0, 0, sw, sh).data;
+          const outImg = dispCctx.createImageData(sw, sh);
+          const out = outImg.data;
+
+          const bandIn = Math.max(12 * factor * k, state.refractionHeight * factor * k) * scale;
+          const bandOut = Math.max(1.5, Math.min(4 * k, amp * 0.1)) * scale;
+          const pad = Math.ceil(bandOut + 2);
+
+          const x0 = Math.max(0, Math.floor(boxX * scale) - pad);
+          const y0 = Math.max(0, Math.floor(boxY * scale) - pad);
+          const x1 = Math.min(sw - 1, Math.ceil((boxX + boxW) * scale) + pad);
+          const y1 = Math.min(sh - 1, Math.ceil((boxY + boxH) * scale) + pad);
+
+          const cx = (boxX + boxW / 2) * scale;
+          const cy = (boxY + boxH / 2) * scale;
+          const halfW = (boxW / 2) * scale;
+          const halfH = (boxH / 2) * scale;
+          const r = Math.min(boxR * scale, halfW, halfH);
+          const minHalf = Math.max(1, Math.min(halfW, halfH));
+          const maxDisp = amp * 1.55 * scale;
+
+          for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+              const d = sdRoundedBox(x, y, cx, cy, halfW, halfH, r);
+              if (d > bandOut) continue;
+
+              const eps = 1.5;
+              const nx = sdRoundedBox(x + eps, y, cx, cy, halfW, halfH, r) - sdRoundedBox(x - eps, y, cx, cy, halfW, halfH, r);
+              const ny = sdRoundedBox(x, y + eps, cx, cy, halfW, halfH, r) - sdRoundedBox(x, y - eps, cx, cy, halfW, halfH, r);
+              const len = Math.hypot(nx, ny) || 1;
+              const dirX = nx / len;
+              const dirY = ny / len;
+
+              let shiftX = 0;
+              let shiftY = 0;
+              let alpha = 0;
+              let fringe = 0;
+
+              if (d >= 0) {
+                const ring = Math.pow(Math.max(0, 1 - d / bandOut), 2.8);
+                shiftX = dirX * ring * maxDisp * 0.35;
+                shiftY = dirY * ring * maxDisp * 0.35;
+                fringe = ring * Math.min(1.0, amp * 0.03);
+                alpha = ring * 160;
+              } else {
+                const edgeT = Math.max(0, 1 - Math.abs(d) / bandIn);
+                const domeT = Math.min(1, Math.abs(d) / minHalf);
+
+                const edgeBend = Math.pow(edgeT, 1.85) * maxDisp;
+                const subtleInner = Math.pow(1 - domeT * 0.85, 1.2) * innerStrength * (amp * 0.38 * scale);
+
+                const totalBend = edgeBend + subtleInner;
+                shiftX = dirX * totalBend;
+                shiftY = dirY * totalBend;
+                fringe = Math.pow(edgeT, 2.2) * Math.min(1.2, amp * 0.035);
+                alpha = Math.min(255, 130 + edgeT * 110 + innerStrength * 20);
+              }
+
+              const sx = Math.max(0, Math.min(sw - 1, Math.round(x + shiftX)));
+              const sy = Math.max(0, Math.min(sh - 1, Math.round(y + shiftY)));
+              const rx = Math.max(0, Math.min(sw - 1, Math.round(sx + dirX * fringe)));
+              const bx = Math.max(0, Math.min(sw - 1, Math.round(sx - dirX * fringe)));
+
+              const idx = (y * sw + x) * 4;
+              const rIdx = (sy * sw + rx) * 4;
+              const gIdx = (sy * sw + sx) * 4;
+              const bIdx = (sy * sw + bx) * 4;
+
+              out[idx]     = srcData[rIdx];
+              out[idx + 1] = srcData[gIdx + 1];
+              out[idx + 2] = srcData[bIdx + 2];
+              out[idx + 3] = Math.round(alpha);
+            }
+          }
+
+          dispCctx.clearRect(0, 0, sw, sh);
+          dispCctx.putImageData(outImg, 0, 0);
+
+          targetCtx.save();
+          roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
+          targetCtx.clip();
+          targetCtx.drawImage(dispC, 0, 0, w, h);
+          targetCtx.restore();
+        }
+
+        // 3. Tint kaca tipis + sheen putih di tepi saja (bagian tengah lebih bersih)
+        targetCtx.save();
+        roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
+        targetCtx.clip();
+
+        targetCtx.fillStyle = `rgba(${tintRgb.r},${tintRgb.g},${tintRgb.b},${state.tintAlpha})`;
+        targetCtx.fillRect(boxX, boxY, boxW, boxH);
+
+        const sheen = targetCtx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
+        sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+        sheen.addColorStop(0.28, "rgba(255,255,255,0.0)");
+        sheen.addColorStop(0.72, "rgba(255,255,255,0.0)");
+        sheen.addColorStop(1, "rgba(255,255,255,0.04)");
+        targetCtx.fillStyle = sheen;
+        targetCtx.fillRect(boxX, boxY, boxW, boxH);
+
+        if (state.brightness !== 0) {
+          const bAlpha = Math.min(0.65, (Math.abs(state.brightness) / 100) * 0.6);
+          targetCtx.fillStyle = state.brightness > 0
+            ? `rgba(255,255,255,${bAlpha})`
+            : `rgba(0,0,0,${bAlpha})`;
+          targetCtx.fillRect(boxX, boxY, boxW, boxH);
+        }
+        targetCtx.restore();
+
+        // 4. Inner bevel & rim tipis
+        targetCtx.save();
+        const edgeGrad = targetCtx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
+        edgeGrad.addColorStop(0, "rgba(255,255,255,0.34)");
+        edgeGrad.addColorStop(0.25, "rgba(255,255,255,0.12)");
+        edgeGrad.addColorStop(0.75, "rgba(255,255,255,0.10)");
+        edgeGrad.addColorStop(1, "rgba(255,255,255,0.28)");
+        targetCtx.strokeStyle = edgeGrad;
+        targetCtx.lineWidth = Math.max(0.9, 1.15 * k);
+        roundRect(targetCtx, boxX + 0.5 * k, boxY + 0.5 * k, boxW - k, boxH - k, boxR - 0.5 * k);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      const dockW = state.dockWidth * k;
+      const dockH = state.dockHeight * k;
+      const dockX = (w - dockW) / 2 + state.offsetX * k;
+      const dockY = h - dockH - 28 * k + state.offsetY * k;
+      const dockR = Math.min(state.dockRadius * k, dockH / 2, dockW / 2);
+
+      renderIdscGlass(dockX, dockY, dockW, dockH, dockR, 1);
+
+      if (state.showSearch) {
+        const label = state.searchText.trim();
+        const pw = label
+          ? Math.min(168 * k, Math.max(106 * k, dockW * 0.30))
+          : Math.min(112 * k, Math.max(82 * k, dockW * 0.22));
+        const ph = 42 * k;
+        const px = dockX + dockW / 2 - pw / 2;
+        const py = Math.max(24 * k, dockY - ph - 22 * k + state.searchOffsetY * k);
+
+        renderIdscGlass(px, py, pw, ph, ph / 2, 0.52);
+
+        if (label) {
+          const iconSize = 15 * k;
+          const gap = 7 * k;
+          targetCtx.save();
+          targetCtx.font = `500 ${Math.round(16 * k)}px system-ui, -apple-system, sans-serif`;
+          const textW = targetCtx.measureText(label).width;
+          const totalW = iconSize + gap + textW;
+          const startX = px + (pw - totalW) / 2;
+          const midY = py + ph / 2;
+
+          drawSearchIcon(targetCtx, startX + iconSize / 2, midY, iconSize);
+
+          targetCtx.fillStyle = "rgba(245,247,252,0.95)";
+          targetCtx.textAlign = "left";
+          targetCtx.textBaseline = "middle";
+          targetCtx.fillText(label, startX + iconSize + gap, midY + 0.5 * k);
+          targetCtx.restore();
+        }
+      }
+    }
+
+    function render() {
+      renderSceneTo(ctx, canvas.width, canvas.height);
+      syncUI();
+    }
+
+    function scheduleRender() {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        render();
+      });
+    }
+
+    document.getElementById("searchToggleBtn").onclick = () => {
+      state.showSearch = !state.showSearch;
+      render();
     };
-    el.setPointerCapture(e.pointerId);el.classList.add('dragging');e.preventDefault();
-  });
-  el.addEventListener('pointermove',e=>{
-    if(!start)return;
-    const ratioX=start.w/315;
-    const ratioY=start.h/(315*19.5/9);
-    if(xid)$(xid).value=String(clamp(start.ox+(e.clientX-start.x)/ratioX,Number($(xid).min),Number($(xid).max)));
-    if(yid)$(yid).value=String(clamp(start.oy+(e.clientY-start.y)/ratioY,Number($(yid).min),Number($(yid).max)));
-    update();
-  });
-  const stop=()=>{start=null;el.classList.remove('dragging')};
-  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
-}
-enableDrag(search,null,'sy');
-enableDrag(dock,'dx','dy');
-window.addEventListener('resize',()=>{update();syncScrollRail();});
-update();
-})();
-</script>
+
+    document.getElementById("searchUpBtn").onclick = () => {
+      state.searchOffsetY = Math.max(-20, state.searchOffsetY - 2);
+      render();
+    };
+
+    document.getElementById("searchDownBtn").onclick = () => {
+      state.searchOffsetY = Math.min(20, state.searchOffsetY + 2);
+      render();
+    };
+
+    document.getElementById("searchLabelInput").oninput = (e) => {
+      state.searchText = e.target.value;
+      scheduleRender();
+    };
+
+    document.getElementById("hsInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (hsImgUrl) URL.revokeObjectURL(hsImgUrl);
+      hsImgUrl = URL.createObjectURL(file);
+      hsOverlayImg.src = hsImgUrl;
+      state.showHs = true;
+      syncUI();
+    };
+
+    document.getElementById("hsToggleBtn").onclick = () => {
+      if (!hsImgUrl) {
+        document.getElementById("hsInput").click();
+        return;
+      }
+      state.showHs = !state.showHs;
+      syncUI();
+    };
+
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        syncUI();
+      };
+    });
+
+    document.querySelectorAll("#posisiModes button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#posisiModes button").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        state.posMode = btn.dataset.pos;
+        syncUI();
+      };
+    });
+
+    document.querySelectorAll("#kacaModes button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#kacaModes button").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        state.kacaMode = btn.dataset.kaca;
+        syncUI();
+      };
+    });
+
+    document.querySelectorAll("#warnaModes button[data-tint]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#warnaModes button[data-tint]").forEach((b) => b.classList.remove("active-pill"));
+        btn.classList.add("active-pill");
+        const mode = btn.dataset.tint;
+        if (mode === "netral") {
+          state.tintHex = "#dce0f0";
+          state.tintAlpha = 0.08;
+          state.brightness = 0;
+        } else if (mode === "terang") {
+          state.tintHex = "#ffffff";
+          state.tintAlpha = 0.16;
+          state.brightness = 18;
+        } else if (mode === "gelap") {
+          state.tintHex = "#120e1a";
+          state.tintAlpha = 0.24;
+          state.brightness = -20;
+        }
+        document.getElementById("tintInput").value = state.tintHex;
+        render();
+      };
+    });
+
+    document.getElementById("tintInput").oninput = (e) => {
+      state.tintHex = e.target.value;
+      state.tintAlpha = Math.max(0.08, state.tintAlpha);
+      scheduleRender();
+    };
+
+    const slider = document.getElementById("slider");
+    slider.oninput = () => {
+      const cfg = configs[activeKey()];
+      cfg.set(Number(slider.value));
+      document.getElementById("valLabel").textContent = `${fmt(cfg.get())}${cfg.unit ? " " + cfg.unit : ""}`;
+      scheduleRender();
+    };
+    document.getElementById("minusBtn").onclick = () => { slider.stepDown(); slider.dispatchEvent(new Event("input")); };
+    document.getElementById("plusBtn").onclick = () => { slider.stepUp(); slider.dispatchEvent(new Event("input")); };
+
+    document.getElementById("fileInput").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => { uploadedImg = img; render(); };
+      img.src = URL.createObjectURL(file);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      uploadedImg = null;
+      state.showSearch = true;
+      state.searchOffsetY = 0;
+      state.searchText = "Search";
+      document.getElementById("searchLabelInput").value = "Search";
+      state.showHs = false;
+      state.offsetX = 0;
+      state.offsetY = 0;
+      state.dockWidth = 494;
+      state.dockHeight = 186;
+      state.dockRadius = 64;
+      state.refractionHeight = 38;
+      state.refractionAmount = 22;
+      state.innerRefraction = 0.42;
+      state.blur = 2.6;
+      state.tintHex = "#dce0f0";
+      state.tintAlpha = 0.08;
+      state.brightness = 0;
+      document.getElementById("tintInput").value = state.tintHex;
+      render();
+    };
+
+    document.getElementById("saveBtn").onclick = () => {
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = BASE_W * 2;
+      exportCanvas.height = BASE_H * 2;
+      const exportCtx = exportCanvas.getContext("2d");
+
+      renderSceneTo(exportCtx, exportCanvas.width, exportCanvas.height);
+
+      const a = document.createElement("a");
+      a.download = "dockstudio-v3-1080x2400.png";
+      a.href = exportCanvas.toDataURL("image/png");
+      a.click();
+    };
+
+    render();
+  </script>
 </body>
 </html>
