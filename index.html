@@ -39,13 +39,24 @@
       gap: 10px;
     }
     .brand {
-      background: linear-gradient(180deg, rgba(36, 40, 52, 0.95), rgba(22, 25, 33, 0.95));
-      border: 1px solid var(--glass-border);
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(125, 169, 255, 0.22), transparent 58%),
+        linear-gradient(135deg, rgba(47, 57, 82, 0.97), rgba(34, 31, 54, 0.96) 58%, rgba(39, 31, 54, 0.96));
+      border: 1px solid rgba(164, 190, 255, 0.28);
       border-radius: 18px;
       padding: 8px 14px;
-      box-shadow: var(--elev-sm);
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(210, 224, 255, 0.18);
     }
-    .brand h1 { margin: 0; font-size: 16.5px; letter-spacing: -0.01em; }
+    .brand h1 {
+      margin: 0;
+      font-size: 16.5px;
+      letter-spacing: -0.01em;
+      background: linear-gradient(100deg, #e4edff 0%, #a8c7fa 48%, #d8b8ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 1px 12px rgba(168, 199, 250, 0.12);
+    }
     .brand small { color: var(--muted); font-size: 11.5px; display: block; margin-top: 1px; }
     .actions { display: flex; gap: 7px; align-items: center; }
     button, label.btn {
@@ -60,9 +71,25 @@
       align-items: center;
       justify-content: center;
       box-shadow: var(--elev-sm);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      outline: none;
+      transition:
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 220ms ease,
+        border-color 220ms ease,
+        background 220ms ease,
+        color 220ms ease,
+        filter 220ms ease;
     }
-    button:active, label.btn:active { transform: translateY(1px) scale(0.98); }
+    button:active, label.btn:active {
+      transform: translateY(1px) scale(0.985);
+      filter: brightness(1.06);
+    }
+    button:focus, button:focus-visible, label.btn:focus, label.btn:focus-visible {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
     button.active-pill, .primary {
       background: linear-gradient(180deg, #bfd6ff, var(--accent));
       color: #0c1d36;
@@ -87,6 +114,16 @@
       align-items: center;
       justify-content: center;
     }
+    .top-controls .search-input { width: 112px; }
+    #searchPopover .pop-search-input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 7px;
+      min-height: 38px;
+      font-size: 14px;
+    }
+    .top-controls .search-settings-anchor { flex: 0 0 auto; }
     .badge-btn {
       background: linear-gradient(180deg, rgba(38, 42, 54, 0.96), rgba(24, 27, 35, 0.96));
       color: var(--text);
@@ -239,31 +276,75 @@
       box-shadow: var(--elev-sm);
     }
     .hidden { display: none !important; }
+  
+    .search-settings-anchor { position: relative; display: inline-flex; align-items: center; margin: 0; z-index: 21; }
+    .menu-toggle-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 12px; }
+    .menu-toggle-btn .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent, #a9c9ff); display: inline-block; }
+    #searchPopover { position: absolute; left: 0; top: calc(100% + 8px); width: 230px; max-width: calc(100vw - 36px); background: rgba(24,27,36,.97); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.5); z-index: 41; display: flex; flex-direction: column; gap: 10px; }
+    .popover-backdrop { position: fixed; inset: 0; z-index: 19; background: transparent; }
+    .pop-section { display:flex; flex-direction:column; gap:6px; }
+    .pop-label { font-size:11px; opacity:.72; padding-left:2px; }
+    .pop-row, .lang-row { display:flex; gap:6px; }
+    .pop-row button, .lang-row button { flex:1; min-height:32px; border-radius:10px; font-size:11px; }
+    .pop-input { width:100%; min-height:34px; border-radius:10px; padding:0 10px; }
+    #targetBar { display:flex; gap:6px; overflow-x:auto; padding:5px 0 2px; scrollbar-width:none; }
+    #targetBar::-webkit-scrollbar { display:none; }
+    #targetBar button { min-height:30px; flex:0 0 auto; padding:0 11px; border-radius:10px; font-size:11px; }
+
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>DockStudio V3</h1>
-      <small>Liquid Glass wallpaper studio</small>
+      <small id="subtitleText">Wallpaper studio</small>
     </div>
     <div class="actions">
-      <label class="btn">Foto <input id="fileInput" type="file" accept="image/*" hidden /></label>
+      <label class="btn"><span id="photoBtnText">Foto</span> <input id="fileInput" type="file" accept="image/*" hidden /></label>
       <button id="resetBtn">Reset</button>
       <button id="saveBtn" class="primary">Simpan</button>
     </div>
   </header>
 
   <div class="top-controls">
-    <button id="searchToggleBtn" class="badge-btn toggle-on" title="On/Off Search">Search: ON</button>
-    <button id="searchUpBtn" class="badge-btn" title="Naikkan Search (maks -20px)">↑</button>
-    <button id="searchDownBtn" class="badge-btn" title="Turunkan Search (maks +20px)">↓</button>
-    <input id="searchLabelInput" class="search-input" type="text" value="Search" placeholder="Kosong = efek saja" />
+    <div class="search-settings-anchor">
+      <button id="searchMenuBtn" class="menu-toggle-btn">
+        <span class="dot"></span>
+        <span id="menuStatusText">Search ON • ID</span>
+      </button>
+      <div id="searchPopover" class="hidden" role="dialog" aria-modal="false">
+        <div class="pop-section">
+          <div class="pop-label" id="popSearchLabel">Pil pencarian</div>
+          <div class="pop-row">
+            <button id="popSearchShowBtn" class="active-pill">Tampilkan</button>
+            <button id="popSearchHideBtn">Sembunyikan</button>
+          </div>
+        </div>
+        <div class="pop-section">
+          <div class="pop-label" id="popCustomTextLabel">Teks kustom Search</div>
+          <input id="searchLabelInput" class="search-input pop-search-input" type="text" value="Cari" placeholder="Kosong = efek saja" />
+        </div>
+        <div class="pop-section">
+          <div class="pop-label" id="popLangLabel">Bahasa</div>
+          <div class="lang-row">
+            <button data-lang="id" class="active-pill">ID</button>
+            <button data-lang="en">EN</button>
+            <button data-lang="ar">AR</button>
+            <button data-lang="ru">RU</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <label class="badge-btn" title="Upload screenshot Home Screen">
-      Upload HS <input id="hsInput" type="file" accept="image/*" hidden />
+      <span id="uploadHsText">Upload HS</span> <input id="hsInput" type="file" accept="image/*" hidden />
     </label>
     <button id="hsToggleBtn" class="badge-btn" title="Munculkan atau sembunyikan screenshot HS">HS: OFF</button>
+    <button id="addDockBtn" class="badge-btn">+ Dock</button>
+    <button id="delDockBtn" class="badge-btn hidden">Hapus Dock+</button>
   </div>
+
+  <div id="popoverBackdrop" class="popover-backdrop hidden"></div>
+  <span id="tintBtnText" class="hidden">Tint</span>
 
   <main>
     <div class="phone-wrap">
@@ -273,33 +354,35 @@
   </main>
 
   <footer>
+    <div id="targetBar" class="target-bar"></div>
+
     <div class="sub-controls-wrap" id="posisiWrap">
       <div class="sub-controls" id="posisiModes">
-        <button data-pos="offsetX" class="active-pill">Offset X</button>
-        <button data-pos="offsetY">Offset Y</button>
-        <button data-pos="dockWidth">Lebar dock</button>
-        <button data-pos="dockHeight">Tinggi dock</button>
-        <button data-pos="dockRadius">Radius sudut</button>
+        <button data-pos="offsetX" class="active-pill" id="posOffsetX">Offset X</button>
+        <button data-pos="offsetY" id="posOffsetY">Offset Y</button>
+        <button data-pos="width" id="posWidth">Lebar dock</button>
+        <button data-pos="height" id="posHeight">Tinggi dock</button>
+        <button data-pos="radius" id="posRadius">Radius sudut</button>
       </div>
     </div>
 
     <div class="sub-controls-wrap hidden" id="kacaWrap">
-      <div class="sub-controls" id="kacaModes">
-        <button data-kaca="height">Tinggi refraksi</button>
-        <button data-kaca="amount" class="active-pill">Jumlah refraksi</button>
-        <button data-kaca="inner">Refraksi dalam</button>
-        <button data-kaca="blur">Buram</button>
+      <div class="sub-controls hidden" id="kacaModes">
+        <button data-kaca="refractionHeight" id="kacaRefHeight">Tinggi refraksi</button>
+        <button data-kaca="refractionAmount" class="active-pill" id="kacaRefAmount">Jumlah refraksi</button>
+        <button data-kaca="innerRefraction" id="kacaInnerRef">Refraksi dalam</button>
+        <button data-kaca="blur" id="kacaBlur">Buram</button>
       </div>
     </div>
 
     <div class="sub-controls-wrap hidden" id="warnaWrap">
-      <div class="sub-controls" id="warnaModes">
-        <label class="btn" style="gap:6px;">
-          Tint <input id="tintInput" type="color" value="#dce0f0" />
-        </label>
-        <button data-tint="netral" class="active-pill">Netral</button>
-        <button data-tint="terang">Terang</button>
-        <button data-tint="gelap">Gelap</button>
+      <div class="sub-controls hidden" id="warnaModes">
+        <label class="btn" style="gap:6px;">Tint <input id="tintInput" type="color" value="#dce0f0" /></label>
+        <button data-tint="netral" class="active-pill" id="tintNetral">Netral</button>
+        <button data-tint="terang" id="tintTerang">Terang</button>
+        <button data-tint="gelap" id="tintGelap">Gelap</button>
+        <button data-warna="tintAlpha" id="warnaOpacity">Opasitas</button>
+        <button data-warna="brightness" id="warnaBrightness">Terang/Gelap</button>
       </div>
     </div>
 
@@ -307,46 +390,248 @@
       <span id="metricLabel">Offset X</span>
       <span id="valLabel">0 px</span>
     </div>
-
     <div class="row" id="sliderRow">
       <button id="minusBtn" class="step-btn">-</button>
-      <input id="slider" type="range" min="-120" max="120" step="1" value="0" />
+      <input id="slider" type="range" min="-540" max="540" step="1" value="0" />
       <button id="plusBtn" class="step-btn">+</button>
     </div>
-
     <div class="tabs">
-      <button class="active" data-tab="posisi">Posisi</button>
-      <button data-tab="kaca">Kaca</button>
-      <button data-tab="warna">Warna</button>
+      <button class="active" data-tab="posisi" id="tabPosisi">Posisi</button>
+      <button data-tab="kaca" id="tabKaca">Kaca</button>
+      <button data-tab="warna" id="tabWarna">Warna</button>
     </div>
   </footer>
-
-  <script>
-    // Rasio terkunci 9:20 agar presisi dengan wallpaper & screenshot 1080x2400
+<script>
     const BASE_W = 540;
-    const BASE_H = 1200;
+    let BASE_H = 1200;
+
+    // Kamus terjemahan 4 bahasa: ID, EN, AR, RU
+    const I18N = {
+      id: {
+        subtitle: "Wallpaper studio",
+        photo: "Foto",
+        uploadHs: "Upload HS",
+        addDock: "+ Dock",
+        delDock: "Hapus Dock+",
+        save: "Simpan",
+        searchPillLabel: "Pil pencarian",
+        show: "Tampilkan",
+        hide: "Sembunyikan",
+        customTextLabel: "Teks kustom Search",
+        languageLabel: "Bahasa",
+        defaultSearch: "Cari",
+        searchTarget: "Search (Tengah)",
+        dockMain: "Dock",
+        tabPosisi: "Posisi",
+        tabKaca: "Kaca",
+        tabWarna: "Warna",
+        offsetX: "Offset X",
+        offsetY: "Offset Y",
+        width: "Lebar",
+        height: "Tinggi",
+        radius: "Radius",
+        refHeight: "Tinggi refraksi",
+        refAmount: "Jml refraksi",
+        innerRef: "Refraksi dalam",
+        blur: "Buram",
+        tint: "Tint",
+        netral: "Netral",
+        terang: "Terang",
+        gelap: "Gelap",
+        opacity: "Opasitas",
+        brightness: "Terang/Gelap",
+        lblOffsetX: "Offset X (Bebas)",
+        lblOffsetY: "Offset Y (Bebas)",
+        lblOffsetYSearch: "Offset Y Search",
+        lblWidth: "Lebar dock",
+        lblWidthSearch: "Lebar Search",
+        lblHeight: "Tinggi dock",
+        lblHeightSearch: "Tinggi Search",
+        lblRadius: "Radius sudut",
+        lblRadiusSearch: "Radius Search",
+        lblRefHeight: "Tinggi refraksi",
+        lblRefAmount: "Jumlah refraksi",
+        lblInnerRef: "Refraksi dalam",
+        lblBlur: "Buram",
+        lblOpacity: "Opasitas warna",
+        lblBrightness: "Gelap / Terang",
+      },
+      en: {
+        subtitle: "Wallpaper studio",
+        photo: "Photo",
+        uploadHs: "Upload HS",
+        addDock: "+ Dock",
+        delDock: "Delete Dock+",
+        save: "Save",
+        searchPillLabel: "Search pill",
+        show: "Show",
+        hide: "Hide",
+        customTextLabel: "Custom Search text",
+        languageLabel: "Language",
+        defaultSearch: "Search",
+        searchTarget: "Search (Center)",
+        dockMain: "Dock",
+        tabPosisi: "Position",
+        tabKaca: "Glass",
+        tabWarna: "Color",
+        offsetX: "Offset X",
+        offsetY: "Offset Y",
+        width: "Width",
+        height: "Height",
+        radius: "Radius",
+        refHeight: "Refraction H",
+        refAmount: "Refraction",
+        innerRef: "Inner ref",
+        blur: "Blur",
+        tint: "Tint",
+        netral: "Neutral",
+        terang: "Light",
+        gelap: "Dark",
+        opacity: "Opacity",
+        brightness: "Light/Dark",
+        lblOffsetX: "Offset X (Free)",
+        lblOffsetY: "Offset Y (Free)",
+        lblOffsetYSearch: "Search Offset Y",
+        lblWidth: "Dock width",
+        lblWidthSearch: "Search width",
+        lblHeight: "Dock height",
+        lblHeightSearch: "Search height",
+        lblRadius: "Corner radius",
+        lblRadiusSearch: "Search radius",
+        lblRefHeight: "Refraction height",
+        lblRefAmount: "Refraction amount",
+        lblInnerRef: "Inner refraction",
+        lblBlur: "Blur",
+        lblOpacity: "Tint opacity",
+        lblBrightness: "Dark / Light",
+      },
+      ar: {
+        subtitle: "Wallpaper studio",
+        photo: "صورة",
+        uploadHs: "رفع الشاشة",
+        addDock: "+ شريط",
+        delDock: "حذف +",
+        save: "حفظ",
+        searchPillLabel: "شريط البحث",
+        show: "إظهار",
+        hide: "إخفاء",
+        customTextLabel: "نص بحث مخصص",
+        languageLabel: "اللغة",
+        defaultSearch: "بحث",
+        searchTarget: "بحث (وسط)",
+        dockMain: "الشريط",
+        tabPosisi: "الموضع",
+        tabKaca: "الزجاج",
+        tabWarna: "اللون",
+        offsetX: "إزاحة X",
+        offsetY: "إزاحة Y",
+        width: "العرض",
+        height: "الارتفاع",
+        radius: "الزوايا",
+        refHeight: "ارتفاع الانكسار",
+        refAmount: "مقدار الانكسار",
+        innerRef: "انكسار داخلي",
+        blur: "ضبابية",
+        tint: "صبغة",
+        netral: "محايد",
+        terang: "فاتح",
+        gelap: "داكن",
+        opacity: "الشفافية",
+        brightness: "السطوع",
+        lblOffsetX: "إزاحة X (حر)",
+        lblOffsetY: "إزاحة Y (حر)",
+        lblOffsetYSearch: "إزاحة البحث Y",
+        lblWidth: "عرض الشريط",
+        lblWidthSearch: "عرض البحث",
+        lblHeight: "ارتفاع الشريط",
+        lblHeightSearch: "ارتفاع البحث",
+        lblRadius: "نصف قطر الزاوية",
+        lblRadiusSearch: "زوايا البحث",
+        lblRefHeight: "ارتفاع الانكسار",
+        lblRefAmount: "مقدار الانكسار",
+        lblInnerRef: "الانكسار الداخلي",
+        lblBlur: "الضبابية",
+        lblOpacity: "شفافية اللون",
+        lblBrightness: "داكن / فاتح",
+      },
+      ru: {
+        subtitle: "Wallpaper studio",
+        photo: "Фото",
+        uploadHs: "Загрузить HS",
+        addDock: "+ Док",
+        delDock: "Удалить Док+",
+        save: "Сохранить",
+        searchPillLabel: "Панель поиска",
+        show: "Показать",
+        hide: "Скрыть",
+        customTextLabel: "Свой текст поиска",
+        languageLabel: "Язык",
+        defaultSearch: "Поиск",
+        searchTarget: "Поиск (Центр)",
+        dockMain: "Док",
+        tabPosisi: "Позиция",
+        tabKaca: "Стекло",
+        tabWarna: "Цвет",
+        offsetX: "Сдвиг X",
+        offsetY: "Сдвиг Y",
+        width: "Ширина",
+        height: "Высота",
+        radius: "Радиус",
+        refHeight: "Выс. преломл.",
+        refAmount: "Преломление",
+        innerRef: "Внутр. прел.",
+        blur: "Размытие",
+        tint: "Тон",
+        netral: "Нейтр.",
+        terang: "Светл.",
+        gelap: "Тёмн.",
+        opacity: "Прозрачн.",
+        brightness: "Яркость",
+        lblOffsetX: "Сдвиг X (Своб.)",
+        lblOffsetY: "Сдвиг Y (Своб.)",
+        lblOffsetYSearch: "Сдвиг поиска Y",
+        lblWidth: "Ширина дока",
+        lblWidthSearch: "Ширина поиска",
+        lblHeight: "Высота дока",
+        lblHeightSearch: "Высота поиска",
+        lblRadius: "Радиус углов",
+        lblRadiusSearch: "Радиус поиска",
+        lblRefHeight: "Высота преломления",
+        lblRefAmount: "Сила преломления",
+        lblInnerRef: "Внутреннее преломление",
+        lblBlur: "Размытие",
+        lblOpacity: "Непрозрачность тона",
+        lblBrightness: "Тёмный / Светлый",
+      },
+    };
 
     const canvas = document.getElementById("previewCanvas");
     const ctx = canvas.getContext("2d");
     const hsOverlayImg = document.getElementById("hsOverlayImg");
+    const phoneWrap = document.querySelector(".phone-wrap");
 
     let uploadedImg = null;
     let hsImgUrl = null;
     let rafId = null;
 
-    const state = {
-      showSearch: true,
-      searchOffsetY: 0,
-      searchText: "Search",
-      showHs: false,
-      tab: "posisi",
-      posMode: "offsetX",
-      kacaMode: "amount",
+    let dragState = {
+      active: false,
+      type: null,
+      dockId: null,
+      startClientX: 0,
+      startClientY: 0,
+      startOffsetX: 0,
+      startOffsetY: 0,
+    };
+
+    const makeDock = (overrides = {}) => ({
+      id: overrides.id || "dock",
+      label: overrides.label || "Dock",
       offsetX: 0,
       offsetY: -17,
-      dockWidth: 508,
-      dockHeight: 136,
-      dockRadius: 64,
+      width: 508,
+      height: 136,
+      radius: 64,
       refractionHeight: 38,
       refractionAmount: 22,
       innerRefraction: 0.42,
@@ -354,30 +639,140 @@
       tintHex: "#dce0f0",
       tintAlpha: 0.08,
       brightness: 0,
+      tintPreset: "netral",
+      ...overrides,
+    });
+
+    const state = {
+      lang: "id",
+      menuOpen: false,
+      aspectRatio: 9 / 20,
+      showSearch: true,
+      searchOffsetY: 0,
+      searchText: "Cari",
+      searchCustomEdited: false,
+      searchWidth: 156,
+      searchHeight: 42,
+      searchRadius: 21,
+      searchStyle: {
+        refractionHeight: 38,
+        refractionAmount: 22,
+        innerRefraction: 0.42,
+        blur: 2.6,
+        tintHex: "#dce0f0",
+        tintAlpha: 0.08,
+        brightness: 0,
+        tintPreset: "netral",
+      },
+      showHs: false,
+      tab: "posisi",
+      target: "dock",
+      posMode: "offsetX",
+      kacaMode: "refractionAmount",
+      warnaMode: "tintAlpha",
+      docks: [makeDock()],
     };
 
-    const configs = {
-      offsetX:    { label: "Offset X", min: -120, max: 120, step: 1, unit: "px", get: () => state.offsetX, set: (v) => (state.offsetX = v) },
-      offsetY:    { label: "Offset Y", min: -360, max: 50, step: 1, unit: "px", get: () => state.offsetY, set: (v) => (state.offsetY = v) },
-      dockWidth:  { label: "Lebar dock", min: 220, max: 520, step: 2, unit: "px", get: () => state.dockWidth, set: (v) => (state.dockWidth = v) },
-      dockHeight: { label: "Tinggi dock", min: 110, max: 380, step: 2, unit: "px", get: () => state.dockHeight, set: (v) => (state.dockHeight = v) },
-      dockRadius: { label: "Radius sudut", min: 8, max: 140, step: 1, unit: "px", get: () => state.dockRadius, set: (v) => (state.dockRadius = v) },
-      height:     { label: "Tinggi refraksi", min: 6, max: 90, step: 1, unit: "px", get: () => state.refractionHeight, set: (v) => (state.refractionHeight = v) },
-      amount:     { label: "Jumlah refraksi", min: 0, max: 44, step: 1, unit: "px", get: () => state.refractionAmount, set: (v) => (state.refractionAmount = v) },
-      inner:      { label: "Refraksi dalam", min: 0, max: 1, step: 0.05, unit: "", get: () => state.innerRefraction, set: (v) => (state.innerRefraction = v) },
-      blur:       { label: "Buram", min: 0, max: 20, step: 0.2, unit: "px", get: () => state.blur, set: (v) => (state.blur = v) },
-      brightness: { label: "Gelap / Terang", min: -100, max: 100, step: 2, unit: "%", get: () => state.brightness, set: (v) => (state.brightness = v) },
-    };
+    function updateAspectRatio(w, h) {
+      // Rasio perangkat preview tetap 9:20.
+      // Gambar HS hanya menjadi panduan dan tidak boleh mengubah bentuk kanvas.
+      state.aspectRatio = 9 / 20;
+      BASE_H = 1200;
+      canvas.width = BASE_W;
+      canvas.height = BASE_H;
+      if (phoneWrap) phoneWrap.style.aspectRatio = "9 / 20";
+    }
 
-    function activeKey() {
+    function t() {
+      return I18N[state.lang] || I18N.id;
+    }
+
+    function getActiveDock() {
+      if (state.target === "search") return state.searchStyle;
+      return state.docks.find((d) => d.id === state.target) || state.docks[0];
+    }
+
+    function isExtraDockTarget() {
+      return state.target !== "dock" && state.target !== "search";
+    }
+
+    function activeConfigKey() {
       if (state.tab === "posisi") return state.posMode;
       if (state.tab === "kaca") return state.kacaMode;
-      return "brightness";
+      return state.warnaMode;
+    }
+
+    function getParamConfig(key) {
+      const dock = getActiveDock();
+      const isSearch = state.target === "search";
+      const dict = t();
+
+      if (key === "offsetX") {
+        return { label: dict.lblOffsetX, min: -540, max: 540, step: 1, unit: "px", get: () => dock.offsetX, set: (v) => (dock.offsetX = v) };
+      }
+      if (key === "offsetY") {
+        return isSearch
+          ? { label: dict.lblOffsetYSearch, min: -900, max: 300, step: 1, unit: "px", get: () => state.searchOffsetY, set: (v) => (state.searchOffsetY = v) }
+          : { label: dict.lblOffsetY, min: -1200, max: 300, step: 1, unit: "px", get: () => dock.offsetY, set: (v) => (dock.offsetY = v) };
+      }
+      if (key === "width") {
+        return isSearch
+          ? { label: dict.lblWidthSearch, min: 40, max: 540, step: 2, unit: "px", get: () => state.searchWidth, set: (v) => (state.searchWidth = v) }
+          : { label: dict.lblWidth, min: 40, max: 540, step: 2, unit: "px", get: () => dock.width, set: (v) => (dock.width = v) };
+      }
+      if (key === "height") {
+        return isSearch
+          ? { label: dict.lblHeightSearch, min: 24, max: 160, step: 1, unit: "px", get: () => state.searchHeight, set: (v) => (state.searchHeight = v) }
+          : { label: dict.lblHeight, min: 30, max: 900, step: 2, unit: "px", get: () => dock.height, set: (v) => (dock.height = v) };
+      }
+      if (key === "radius") {
+        return isSearch
+          ? { label: dict.lblRadiusSearch, min: 0, max: 80, step: 1, unit: "px", get: () => state.searchRadius, set: (v) => (state.searchRadius = v) }
+          : { label: dict.lblRadius, min: 0, max: 200, step: 1, unit: "px", get: () => dock.radius, set: (v) => (dock.radius = v) };
+      }
+      if (key === "refractionHeight") {
+        return { label: dict.lblRefHeight, min: 6, max: 90, step: 1, unit: "px", get: () => dock.refractionHeight, set: (v) => (dock.refractionHeight = v) };
+      }
+      if (key === "refractionAmount") {
+        return { label: dict.lblRefAmount, min: 0, max: 44, step: 1, unit: "px", get: () => dock.refractionAmount, set: (v) => (dock.refractionAmount = v) };
+      }
+      if (key === "innerRefraction") {
+        return { label: dict.lblInnerRef, min: 0, max: 1, step: 0.05, unit: "", get: () => dock.innerRefraction, set: (v) => (dock.innerRefraction = v) };
+      }
+      if (key === "blur") {
+        return { label: dict.lblBlur, min: 0, max: 20, step: 0.2, unit: "px", get: () => dock.blur, set: (v) => (dock.blur = v) };
+      }
+      if (key === "tintAlpha") {
+        return {
+          label: dict.lblOpacity,
+          min: 0,
+          max: 0.85,
+          step: 0.02,
+          unit: "",
+          get: () => dock.tintAlpha,
+          set: (v) => {
+            dock.tintAlpha = v;
+            dock.tintPreset = null;
+          },
+        };
+      }
+      return {
+        label: dict.lblBrightness,
+        min: -100,
+        max: 100,
+        step: 2,
+        unit: "%",
+        get: () => dock.brightness,
+        set: (v) => {
+          dock.brightness = v;
+          dock.tintPreset = null;
+        },
+      };
     }
 
     function fmt(v) {
       const n = Number(v);
-      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
     }
 
     function hexToRgb(hex) {
@@ -389,21 +784,117 @@
       };
     }
 
+    function renderTargetBar() {
+      const bar = document.getElementById("targetBar");
+      const dict = t();
+      bar.innerHTML = "";
+      const items = [
+        ...state.docks.map((d) => ({ id: d.id, label: d.id === "dock" ? dict.dockMain : d.label })),
+        { id: "search", label: dict.searchTarget },
+      ];
+      items.forEach((it) => {
+        const b = document.createElement("button");
+        b.textContent = it.label;
+        b.classList.toggle("active-pill", state.target === it.id);
+        b.onclick = () => {
+          state.target = it.id;
+          if (it.id === "search" && state.posMode === "offsetX") state.posMode = "offsetY";
+          syncUI();
+        };
+        bar.appendChild(b);
+      });
+
+      document.getElementById("delDockBtn").classList.toggle("hidden", !isExtraDockTarget());
+    }
+
+    function applyTranslations() {
+      const dict = t();
+      document.documentElement.lang = state.lang;
+      document.getElementById("subtitleText").textContent = dict.subtitle;
+      document.getElementById("photoBtnText").textContent = dict.photo;
+      document.getElementById("uploadHsText").textContent = dict.uploadHs;
+      document.getElementById("addDockBtn").textContent = dict.addDock;
+      document.getElementById("delDockBtn").textContent = dict.delDock;
+      document.getElementById("saveBtn").textContent = dict.save;
+
+      document.getElementById("popSearchLabel").textContent = dict.searchPillLabel;
+      document.getElementById("popSearchShowBtn").textContent = dict.show;
+      document.getElementById("popSearchHideBtn").textContent = dict.hide;
+      document.getElementById("popCustomTextLabel").textContent = dict.customTextLabel;
+      document.getElementById("popLangLabel").textContent = dict.languageLabel;
+
+      document.getElementById("tabPosisi").textContent = dict.tabPosisi;
+      document.getElementById("tabKaca").textContent = dict.tabKaca;
+      document.getElementById("tabWarna").textContent = dict.tabWarna;
+
+      document.getElementById("posOffsetX").textContent = dict.offsetX;
+      document.getElementById("posOffsetY").textContent = dict.offsetY;
+      document.getElementById("posWidth").textContent = dict.width;
+      document.getElementById("posHeight").textContent = dict.height;
+      document.getElementById("posRadius").textContent = dict.radius;
+
+      document.getElementById("kacaRefHeight").textContent = dict.refHeight;
+      document.getElementById("kacaRefAmount").textContent = dict.refAmount;
+      document.getElementById("kacaInnerRef").textContent = dict.innerRef;
+      document.getElementById("kacaBlur").textContent = dict.blur;
+
+      document.getElementById("tintBtnText").textContent = dict.tint;
+      document.getElementById("tintNetral").textContent = dict.netral;
+      document.getElementById("tintTerang").textContent = dict.terang;
+      document.getElementById("tintGelap").textContent = dict.gelap;
+      document.getElementById("warnaOpacity").textContent = dict.opacity;
+      document.getElementById("warnaBrightness").textContent = dict.brightness;
+    }
+
     function syncUI() {
-      const sBtn = document.getElementById("searchToggleBtn");
-      sBtn.textContent = `Search: ${state.showSearch ? "ON" : "OFF"}`;
-      sBtn.classList.toggle("toggle-on", state.showSearch);
+      applyTranslations();
+      renderTargetBar();
+
+      document.getElementById("menuStatusText").textContent = `Search ${state.showSearch ? "ON" : "OFF"} • ${state.lang.toUpperCase()}`;
+
+      document.getElementById("popoverBackdrop").classList.toggle("hidden", !state.menuOpen);
+      document.getElementById("searchPopover").classList.toggle("hidden", !state.menuOpen);
+      document.getElementById("popSearchShowBtn").classList.toggle("active-pill", state.showSearch);
+      document.getElementById("popSearchHideBtn").classList.toggle("active-pill", !state.showSearch);
+      document.querySelectorAll(".lang-row button").forEach((b) => {
+        b.classList.toggle("active-pill", b.dataset.lang === state.lang);
+      });
 
       const hsBtn = document.getElementById("hsToggleBtn");
       hsBtn.textContent = `HS: ${state.showHs ? "ON" : "OFF"}`;
-      hsBtn.classList.toggle("toggle-on", state.showHs);
+      hsBtn.classList.toggle("active-pill", state.showHs);
       hsOverlayImg.classList.toggle("hidden", !state.showHs || !hsImgUrl);
 
+      document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      document.getElementById("posisiModes").classList.toggle("hidden", state.tab !== "posisi");
       document.getElementById("posisiWrap").classList.toggle("hidden", state.tab !== "posisi");
+      document.getElementById("kacaModes").classList.toggle("hidden", state.tab !== "kaca");
       document.getElementById("kacaWrap").classList.toggle("hidden", state.tab !== "kaca");
+      document.getElementById("warnaModes").classList.toggle("hidden", state.tab !== "warna");
       document.getElementById("warnaWrap").classList.toggle("hidden", state.tab !== "warna");
 
-      const cfg = configs[activeKey()];
+      const isSearch = state.target === "search";
+      document.querySelectorAll("#posisiModes button").forEach((b) => {
+        const isOffsetX = b.dataset.pos === "offsetX";
+        b.classList.toggle("hidden", isSearch && isOffsetX);
+        b.classList.toggle("active-pill", b.dataset.pos === state.posMode);
+      });
+
+      document.querySelectorAll("#kacaModes button").forEach((b) => {
+        b.classList.toggle("active-pill", b.dataset.kaca === state.kacaMode);
+      });
+
+      const dock = getActiveDock();
+      document.querySelectorAll("#warnaModes button[data-warna]").forEach((b) => {
+        b.classList.toggle("active-pill", b.dataset.warna === state.warnaMode);
+      });
+      document.querySelectorAll("#warnaModes button[data-tint]").forEach((b) => {
+        b.classList.toggle("active-pill", b.dataset.tint === dock.tintPreset);
+      });
+
+      document.getElementById("tintInput").value = dock.tintHex;
+
+      const cfg = getParamConfig(activeConfigKey());
       const slider = document.getElementById("slider");
       slider.min = cfg.min;
       slider.max = cfg.max;
@@ -415,7 +906,6 @@
 
     function drawWallpaperCover(targetCtx, w, h) {
       targetCtx.clearRect(0, 0, w, h);
-
       if (uploadedImg) {
         const iw = uploadedImg.naturalWidth || uploadedImg.width;
         const ih = uploadedImg.naturalHeight || uploadedImg.height;
@@ -498,23 +988,22 @@
       const sw = Math.max(1, Math.round(w * scale));
       const sh = Math.max(1, Math.round(h * scale));
 
-      const srcC = document.createElement("canvas");
-      srcC.width = sw;
-      srcC.height = sh;
-      const srcCctx = srcC.getContext("2d");
-      srcCctx.filter = `blur(${Math.max(0.5, state.blur * 0.9 * k)}px)`;
-      srcCctx.drawImage(wallC, 0, 0, sw, sh);
-      srcCctx.filter = "none";
-
       const dispC = document.createElement("canvas");
       dispC.width = sw;
       dispC.height = sh;
       const dispCctx = dispC.getContext("2d");
 
-      const tintRgb = hexToRgb(state.tintHex);
+      function renderIdscGlass(boxX, boxY, boxW, boxH, boxR, factor, styleObj, isSelected) {
+        const srcC = document.createElement("canvas");
+        srcC.width = sw;
+        srcC.height = sh;
+        const srcCctx = srcC.getContext("2d");
+        srcCctx.filter = `blur(${Math.max(0.5, styleObj.blur * 0.9 * k)}px)`;
+        srcCctx.drawImage(wallC, 0, 0, sw, sh);
+        srcCctx.filter = "none";
 
-      function renderIdscGlass(boxX, boxY, boxW, boxH, boxR, factor) {
-        // 0. Drop shadow lembut agar dock terasa timbul
+        const tintRgb = hexToRgb(styleObj.tintHex);
+
         targetCtx.save();
         targetCtx.shadowColor = "rgba(0, 0, 0, 0.34)";
         targetCtx.shadowBlur = 24 * k;
@@ -524,24 +1013,22 @@
         targetCtx.fill();
         targetCtx.restore();
 
-        // 1. Base frosted blur
         targetCtx.save();
         roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
         targetCtx.clip();
-        targetCtx.filter = `blur(${Math.max(0.6, state.blur * 1.15 * k)}px)`;
+        targetCtx.filter = `blur(${Math.max(0.6, styleObj.blur * 1.15 * k)}px)`;
         targetCtx.drawImage(wallC, 0, 0);
         targetCtx.filter = "none";
         targetCtx.restore();
 
-        // 2. Refraksi bevel khas iDSC
-        const amp = state.refractionAmount * factor * k;
-        const innerStrength = state.innerRefraction;
+        const amp = styleObj.refractionAmount * factor * k;
+        const innerStrength = styleObj.innerRefraction;
         if (amp > 0.1 || innerStrength > 0.01) {
           const srcData = srcCctx.getImageData(0, 0, sw, sh).data;
           const outImg = dispCctx.createImageData(sw, sh);
           const out = outImg.data;
 
-          const bandIn = Math.max(12 * factor * k, state.refractionHeight * factor * k) * scale;
+          const bandIn = Math.max(12 * factor * k, styleObj.refractionHeight * factor * k) * scale;
           const bandOut = Math.max(1.5, Math.min(4 * k, amp * 0.1)) * scale;
           const pad = Math.ceil(bandOut + 2);
 
@@ -570,11 +1057,7 @@
               const dirX = nx / len;
               const dirY = ny / len;
 
-              let shiftX = 0;
-              let shiftY = 0;
-              let alpha = 0;
-              let fringe = 0;
-
+              let shiftX = 0, shiftY = 0, alpha = 0, fringe = 0;
               if (d >= 0) {
                 const ring = Math.pow(Math.max(0, 1 - d / bandOut), 2.8);
                 shiftX = dirX * ring * maxDisp * 0.35;
@@ -584,10 +1067,8 @@
               } else {
                 const edgeT = Math.max(0, 1 - Math.abs(d) / bandIn);
                 const domeT = Math.min(1, Math.abs(d) / minHalf);
-
                 const edgeBend = Math.pow(edgeT, 1.85) * maxDisp;
                 const subtleInner = Math.pow(1 - domeT * 0.85, 1.2) * innerStrength * (amp * 0.38 * scale);
-
                 const totalBend = edgeBend + subtleInner;
                 shiftX = dirX * totalBend;
                 shiftY = dirY * totalBend;
@@ -601,13 +1082,9 @@
               const bx = Math.max(0, Math.min(sw - 1, Math.round(sx - dirX * fringe)));
 
               const idx = (y * sw + x) * 4;
-              const rIdx = (sy * sw + rx) * 4;
-              const gIdx = (sy * sw + sx) * 4;
-              const bIdx = (sy * sw + bx) * 4;
-
-              out[idx]     = srcData[rIdx];
-              out[idx + 1] = srcData[gIdx + 1];
-              out[idx + 2] = srcData[bIdx + 2];
+              out[idx] = srcData[(sy * sw + rx) * 4];
+              out[idx + 1] = srcData[(sy * sw + sx) * 4 + 1];
+              out[idx + 2] = srcData[(sy * sw + bx) * 4 + 2];
               out[idx + 3] = Math.round(alpha);
             }
           }
@@ -622,63 +1099,54 @@
           targetCtx.restore();
         }
 
-        // 3. Tint kaca tipis + sheen putih di tepi saja (bagian tengah lebih bersih)
         targetCtx.save();
         roundRect(targetCtx, boxX, boxY, boxW, boxH, boxR);
         targetCtx.clip();
-
-        targetCtx.fillStyle = `rgba(${tintRgb.r},${tintRgb.g},${tintRgb.b},${state.tintAlpha})`;
+        targetCtx.fillStyle = `rgba(${tintRgb.r},${tintRgb.g},${tintRgb.b},${styleObj.tintAlpha})`;
         targetCtx.fillRect(boxX, boxY, boxW, boxH);
 
         const sheen = targetCtx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
         sheen.addColorStop(0, "rgba(255,255,255,0.08)");
-        sheen.addColorStop(0.28, "rgba(255,255,255,0.0)");
-        sheen.addColorStop(0.72, "rgba(255,255,255,0.0)");
+        sheen.addColorStop(0.5, "rgba(255,255,255,0.0)");
         sheen.addColorStop(1, "rgba(255,255,255,0.04)");
         targetCtx.fillStyle = sheen;
         targetCtx.fillRect(boxX, boxY, boxW, boxH);
 
-        if (state.brightness !== 0) {
-          const bAlpha = Math.min(0.65, (Math.abs(state.brightness) / 100) * 0.6);
-          targetCtx.fillStyle = state.brightness > 0
-            ? `rgba(255,255,255,${bAlpha})`
-            : `rgba(0,0,0,${bAlpha})`;
+        if (styleObj.brightness !== 0) {
+          const bAlpha = Math.min(0.65, (Math.abs(styleObj.brightness) / 100) * 0.6);
+          targetCtx.fillStyle = styleObj.brightness > 0 ? `rgba(255,255,255,${bAlpha})` : `rgba(0,0,0,${bAlpha})`;
           targetCtx.fillRect(boxX, boxY, boxW, boxH);
         }
         targetCtx.restore();
 
-        // 4. Inner bevel & rim tipis
         targetCtx.save();
-        const edgeGrad = targetCtx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
-        edgeGrad.addColorStop(0, "rgba(255,255,255,0.34)");
-        edgeGrad.addColorStop(0.25, "rgba(255,255,255,0.12)");
-        edgeGrad.addColorStop(0.75, "rgba(255,255,255,0.10)");
-        edgeGrad.addColorStop(1, "rgba(255,255,255,0.28)");
-        targetCtx.strokeStyle = edgeGrad;
-        targetCtx.lineWidth = Math.max(0.9, 1.15 * k);
+        targetCtx.strokeStyle = isSelected ? "rgba(168, 199, 250, 0.85)" : "rgba(255,255,255,0.28)";
+        targetCtx.lineWidth = (isSelected ? 2 : 1.15) * k;
         roundRect(targetCtx, boxX + 0.5 * k, boxY + 0.5 * k, boxW - k, boxH - k, boxR - 0.5 * k);
         targetCtx.stroke();
         targetCtx.restore();
       }
 
-      const dockW = state.dockWidth * k;
-      const dockH = state.dockHeight * k;
-      const dockX = (w - dockW) / 2 + state.offsetX * k;
-      const dockY = h - dockH - 28 * k + state.offsetY * k;
-      const dockR = Math.min(state.dockRadius * k, dockH / 2, dockW / 2);
-
-      renderIdscGlass(dockX, dockY, dockW, dockH, dockR, 1);
+      const mainDock = state.docks[0];
+      state.docks.forEach((d, idx) => {
+        const dw = d.width * k;
+        const dh = d.height * k;
+        const dx = (w - dw) / 2 + d.offsetX * k;
+        const dy = h - dh - 28 * k + d.offsetY * k;
+        const dr = Math.min(d.radius * k, dh / 2, dw / 2);
+        renderIdscGlass(dx, dy, dw, dh, dr, idx === 0 ? 1 : 0.78, d, state.target === d.id && targetCtx === ctx);
+      });
 
       if (state.showSearch) {
         const label = state.searchText.trim();
-        const pw = label
-          ? Math.min(168 * k, Math.max(106 * k, dockW * 0.30))
-          : Math.min(112 * k, Math.max(82 * k, dockW * 0.22));
-        const ph = 42 * k;
-        const px = dockX + dockW / 2 - pw / 2;
+        const pw = state.searchWidth * k;
+        const ph = state.searchHeight * k;
+        const px = (w - pw) / 2;
+        const dockY = h - mainDock.height * k - 28 * k + mainDock.offsetY * k;
         const py = Math.max(24 * k, dockY - ph - 22 * k + state.searchOffsetY * k);
+        const pr = Math.min(state.searchRadius * k, ph / 2, pw / 2);
 
-        renderIdscGlass(px, py, pw, ph, ph / 2, 0.52);
+        renderIdscGlass(px, py, pw, ph, pr, 0.52, state.searchStyle, state.target === "search" && targetCtx === ctx);
 
         if (label) {
           const iconSize = 15 * k;
@@ -689,9 +1157,7 @@
           const totalW = iconSize + gap + textW;
           const startX = px + (pw - totalW) / 2;
           const midY = py + ph / 2;
-
           drawSearchIcon(targetCtx, startX + iconSize / 2, midY, iconSize);
-
           targetCtx.fillStyle = "rgba(245,247,252,0.95)";
           targetCtx.textAlign = "left";
           targetCtx.textBaseline = "middle";
@@ -714,157 +1180,313 @@
       });
     }
 
-    document.getElementById("searchToggleBtn").onclick = () => {
-      state.showSearch = !state.showSearch;
+    // Hit test untuk Drag & Drop langsung di atas canvas
+    function hitTestItem(canvasX, canvasY) {
+      if (state.showSearch && state.docks.length > 0) {
+        const mainDock = state.docks[0];
+        const pw = state.searchWidth;
+        const ph = state.searchHeight;
+        const px = (BASE_W - pw) / 2;
+        const dockY = BASE_H - mainDock.height - 28 + mainDock.offsetY;
+        const py = Math.max(24, dockY - ph - 22 + state.searchOffsetY);
+        if (canvasX >= px && canvasX <= px + pw && canvasY >= py && canvasY <= py + ph) {
+          return { type: "search", id: "search" };
+        }
+      }
+
+      for (let i = state.docks.length - 1; i >= 0; i--) {
+        const d = state.docks[i];
+        const dx = (BASE_W - d.width) / 2 + d.offsetX;
+        const dy = BASE_H - d.height - 28 + d.offsetY;
+        if (canvasX >= dx && canvasX <= dx + d.width && canvasY >= dy && canvasY <= dy + d.height) {
+          return { type: "dock", id: d.id, dock: d };
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * BASE_W;
+      const cy = ((e.clientY - rect.top) / rect.height) * BASE_H;
+      const hit = hitTestItem(cx, cy);
+      if (!hit) return;
+
+      state.target = hit.id;
+      if (hit.type === "search" && state.posMode === "offsetX") {
+        state.posMode = "offsetY";
+      }
+
+      dragState = {
+        active: true,
+        type: hit.type,
+        dockId: hit.id,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startOffsetX: hit.type === "dock" ? hit.dock.offsetX : 0,
+        startOffsetY: hit.type === "dock" ? hit.dock.offsetY : state.searchOffsetY,
+      };
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add("dragging");
+      render();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragState.active) return;
+      const rect = canvas.getBoundingClientRect();
+      const dx = ((e.clientX - dragState.startClientX) / rect.width) * BASE_W;
+      const dy = ((e.clientY - dragState.startClientY) / rect.height) * BASE_H;
+
+      if (dragState.type === "search") {
+        state.searchOffsetY = Math.round(Math.max(-900, Math.min(300, dragState.startOffsetY + dy)));
+      } else {
+        const dock = state.docks.find((d) => d.id === dragState.dockId);
+        if (!dock) return;
+        dock.offsetX = Math.round(Math.max(-540, Math.min(540, dragState.startOffsetX + dx)));
+        dock.offsetY = Math.round(Math.max(-1200, Math.min(300, dragState.startOffsetY + dy)));
+      }
+      scheduleRender();
+    });
+
+    function endDrag(e) {
+      if (!dragState.active) return;
+      dragState.active = false;
+      dragState.type = null;
+      dragState.dockId = null;
+      canvas.classList.remove("dragging");
+      if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", endDrag);
+    canvas.addEventListener("pointercancel", endDrag);
+
+    // Popover Search & Bahasa
+    document.getElementById("searchMenuBtn").onclick = () => {
+      state.menuOpen = !state.menuOpen;
+      syncUI();
+    };
+    document.getElementById("popoverBackdrop").onclick = () => {
+      state.menuOpen = false;
+      syncUI();
+    };
+    document.getElementById("popSearchShowBtn").onclick = () => {
+      state.showSearch = true;
       render();
     };
-
-    document.getElementById("searchUpBtn").onclick = () => {
-      state.searchOffsetY = Math.max(-20, state.searchOffsetY - 2);
+    document.getElementById("popSearchHideBtn").onclick = () => {
+      state.showSearch = false;
       render();
     };
-
-    document.getElementById("searchDownBtn").onclick = () => {
-      state.searchOffsetY = Math.min(20, state.searchOffsetY + 2);
-      render();
-    };
-
     document.getElementById("searchLabelInput").oninput = (e) => {
       state.searchText = e.target.value;
+      state.searchCustomEdited = true;
       scheduleRender();
     };
-
-    document.getElementById("hsInput").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (hsImgUrl) URL.revokeObjectURL(hsImgUrl);
-      hsImgUrl = URL.createObjectURL(file);
-      hsOverlayImg.src = hsImgUrl;
-      state.showHs = true;
-      syncUI();
-    };
-
-    document.getElementById("hsToggleBtn").onclick = () => {
-      if (!hsImgUrl) {
-        document.getElementById("hsInput").click();
-        return;
-      }
-      state.showHs = !state.showHs;
-      syncUI();
-    };
-
-    document.querySelectorAll(".tabs button").forEach((btn) => {
+    document.querySelectorAll(".lang-row button").forEach((btn) => {
       btn.onclick = () => {
-        document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.tab = btn.dataset.tab;
-        syncUI();
+        state.lang = btn.dataset.lang;
+        if (!state.searchCustomEdited) {
+          const defText = t().defaultSearch;
+          state.searchText = defText;
+          document.getElementById("searchLabelInput").value = defText;
+        }
+        render();
       };
     });
 
-    document.querySelectorAll("#posisiModes button").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#posisiModes button").forEach((b) => b.classList.remove("active-pill"));
-        btn.classList.add("active-pill");
-        state.posMode = btn.dataset.pos;
+    // Tombol + Dock & Hapus Dock+
+    document.getElementById("addDockBtn").onclick = () => {
+      const n = state.docks.length;
+      state.docks.push(makeDock({
+        id: `extra_${Date.now()}`,
+        label: `Dock+ ${n}`,
+        offsetX: 0,
+        offsetY: -180 - (n - 1) * 90,
+        width: 480,
+        height: 112,
+        radius: 44,
+      }));
+      state.target = state.docks[state.docks.length - 1].id;
+      render();
+    };
+
+    document.getElementById("delDockBtn").onclick = () => {
+      if (!isExtraDockTarget()) return;
+      state.docks = state.docks.filter((d) => d.id !== state.target);
+      state.target = "dock";
+      render();
+    };
+
+    // Tab & Sub-tab
+    document.querySelectorAll(".tabs button").forEach((b) => {
+      b.onclick = () => {
+        state.tab = b.dataset.tab;
         syncUI();
       };
     });
-
-    document.querySelectorAll("#kacaModes button").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll("#kacaModes button").forEach((b) => b.classList.remove("active-pill"));
-        btn.classList.add("active-pill");
-        state.kacaMode = btn.dataset.kaca;
+    document.querySelectorAll("#posisiModes button").forEach((b) => {
+      b.onclick = () => {
+        state.posMode = b.dataset.pos;
+        syncUI();
+      };
+    });
+    document.querySelectorAll("#kacaModes button").forEach((b) => {
+      b.onclick = () => {
+        state.kacaMode = b.dataset.kaca;
+        syncUI();
+      };
+    });
+    document.querySelectorAll("#warnaModes button[data-warna]").forEach((b) => {
+      b.onclick = () => {
+        state.warnaMode = b.dataset.warna;
         syncUI();
       };
     });
 
     document.querySelectorAll("#warnaModes button[data-tint]").forEach((btn) => {
       btn.onclick = () => {
-        document.querySelectorAll("#warnaModes button[data-tint]").forEach((b) => b.classList.remove("active-pill"));
-        btn.classList.add("active-pill");
+        const dock = getActiveDock();
         const mode = btn.dataset.tint;
+        dock.tintPreset = mode;
         if (mode === "netral") {
-          state.tintHex = "#dce0f0";
-          state.tintAlpha = 0.08;
-          state.brightness = 0;
+          dock.tintHex = "#dce0f0";
+          dock.tintAlpha = 0.08;
+          dock.brightness = 0;
         } else if (mode === "terang") {
-          state.tintHex = "#ffffff";
-          state.tintAlpha = 0.16;
-          state.brightness = 18;
-        } else if (mode === "gelap") {
-          state.tintHex = "#120e1a";
-          state.tintAlpha = 0.24;
-          state.brightness = -20;
+          dock.tintHex = "#ffffff";
+          dock.tintAlpha = 0.16;
+          dock.brightness = 18;
+        } else {
+          dock.tintHex = "#120e1a";
+          dock.tintAlpha = 0.24;
+          dock.brightness = -20;
         }
-        document.getElementById("tintInput").value = state.tintHex;
         render();
       };
     });
 
     document.getElementById("tintInput").oninput = (e) => {
-      state.tintHex = e.target.value;
-      state.tintAlpha = Math.max(0.08, state.tintAlpha);
+      const dock = getActiveDock();
+      dock.tintHex = e.target.value;
+      dock.tintAlpha = Math.max(0.08, dock.tintAlpha);
+      dock.tintPreset = null;
+      document.querySelectorAll("#warnaModes button[data-tint]").forEach((b) => b.classList.remove("active-pill"));
       scheduleRender();
     };
 
     const slider = document.getElementById("slider");
     slider.oninput = () => {
-      const cfg = configs[activeKey()];
+      const cfg = getParamConfig(activeConfigKey());
       cfg.set(Number(slider.value));
       document.getElementById("valLabel").textContent = `${fmt(cfg.get())}${cfg.unit ? " " + cfg.unit : ""}`;
+      if (state.tab === "warna") {
+        const dock = getActiveDock();
+        document.querySelectorAll("#warnaModes button[data-tint]").forEach((b) => {
+          b.classList.toggle("active-pill", b.dataset.tint === dock.tintPreset);
+        });
+      }
       scheduleRender();
     };
-    document.getElementById("minusBtn").onclick = () => { slider.stepDown(); slider.dispatchEvent(new Event("input")); };
-    document.getElementById("plusBtn").onclick = () => { slider.stepUp(); slider.dispatchEvent(new Event("input")); };
+
+    document.getElementById("minusBtn").onclick = () => {
+      slider.stepDown();
+      slider.dispatchEvent(new Event("input"));
+    };
+    document.getElementById("plusBtn").onclick = () => {
+      slider.stepUp();
+      slider.dispatchEvent(new Event("input"));
+    };
+
+    document.getElementById("hsInput").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (hsImgUrl) URL.revokeObjectURL(hsImgUrl);
+      hsImgUrl = URL.createObjectURL(f);
+      hsOverlayImg.onload = () => {
+        // Jangan ubah rasio perangkat; tampilkan HS proporsional di dalam bingkai.
+        updateAspectRatio();
+        state.showHs = true;
+        render();
+      };
+      hsOverlayImg.onerror = () => {
+        state.showHs = false;
+        hsOverlayImg.classList.add("hidden");
+        render();
+      };
+      hsOverlayImg.src = hsImgUrl;
+    };
+
+    document.getElementById("hsToggleBtn").onclick = () => {
+      if (!hsImgUrl) return;
+      state.showHs = !state.showHs;
+      syncUI();
+    };
 
     document.getElementById("fileInput").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const f = e.target.files?.[0];
+      if (!f) return;
       const img = new Image();
-      img.onload = () => { uploadedImg = img; render(); };
-      img.src = URL.createObjectURL(file);
+      img.onload = () => {
+        uploadedImg = img;
+        if (!hsImgUrl && img.naturalWidth && img.naturalHeight) {
+          updateAspectRatio(img.naturalWidth, img.naturalHeight);
+        }
+        render();
+      };
+      img.src = URL.createObjectURL(f);
     };
 
     document.getElementById("resetBtn").onclick = () => {
       uploadedImg = null;
+      if (hsImgUrl) {
+        URL.revokeObjectURL(hsImgUrl);
+        hsImgUrl = null;
+      }
+      hsOverlayImg.removeAttribute("src");
+      updateAspectRatio(9, 20);
       state.showSearch = true;
       state.searchOffsetY = 0;
-      state.searchText = "Search";
-      document.getElementById("searchLabelInput").value = "Search";
+      state.searchCustomEdited = false;
+      state.searchText = t().defaultSearch;
+      state.searchWidth = 156;
+      state.searchHeight = 42;
+      state.searchRadius = 21;
+      state.searchStyle = {
+        refractionHeight: 38,
+        refractionAmount: 22,
+        innerRefraction: 0.42,
+        blur: 2.6,
+        tintHex: "#dce0f0",
+        tintAlpha: 0.08,
+        brightness: 0,
+        tintPreset: "netral",
+      };
+      document.getElementById("searchLabelInput").value = state.searchText;
       state.showHs = false;
-      state.offsetX = 0;
-      state.offsetY = -17;
-      state.dockWidth = 508;
-      state.dockHeight = 136;
-      state.dockRadius = 64;
-      state.refractionHeight = 38;
-      state.refractionAmount = 22;
-      state.innerRefraction = 0.42;
-      state.blur = 2.6;
-      state.tintHex = "#dce0f0";
-      state.tintAlpha = 0.08;
-      state.brightness = 0;
-      document.getElementById("tintInput").value = state.tintHex;
+      state.menuOpen = false;
+      state.target = "dock";
+      state.docks = [makeDock()];
       render();
     };
 
     document.getElementById("saveBtn").onclick = () => {
+      const prevTarget = state.target;
+      state.target = "__export__";
       const exportCanvas = document.createElement("canvas");
       exportCanvas.width = BASE_W * 2;
       exportCanvas.height = BASE_H * 2;
-      const exportCtx = exportCanvas.getContext("2d");
-
-      renderSceneTo(exportCtx, exportCanvas.width, exportCanvas.height);
+      renderSceneTo(exportCanvas.getContext("2d"), exportCanvas.width, exportCanvas.height);
+      state.target = prevTarget;
 
       const a = document.createElement("a");
-      a.download = "dockstudio-v3-1080x2400.png";
+      a.download = `dockstudio-v3-${exportCanvas.width}x${exportCanvas.height}.png`;
       a.href = exportCanvas.toDataURL("image/png");
       a.click();
     };
 
+
     render();
   </script>
-</body>
 </html>
